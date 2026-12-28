@@ -1,14 +1,23 @@
 import { PORTFOLIO } from './data/portfolio.js';
-import { renderHeroPlateContent, renderProjectPlate } from './components/plates.js';
+import {
+  ALLOWED_EXTENSIONS,
+  clearAllStoredMedia,
+  loadAllStoredMedia,
+  removeMediaSlot,
+  saveMediaSlot,
+} from './utils/mediaStore.js';
 
 const appRoot = document.getElementById('app');
 
-let activeHeroPlate = 'variance';
+let storedMedia = {};
+let failedImageUrls = new Set();
 let mobileMenuOpen = false;
+let mediaManagerOpen = false;
+let pendingUploadSlotId = null;
 let toastTimer = null;
 
 /* ==========================================================================
-   HELPERS
+   HELPERS & IMAGE RESOLUTION (ZERO BROKEN IMAGE ICONS)
    ========================================================================== */
 function escapeHtml(str) {
   return String(str)
@@ -28,6 +37,53 @@ function getCurrentRoute() {
   return { view: 'home', section: hash.replace(/^#/, '') || 'home' };
 }
 
+function resolveSlotSrc(slotId, staticSrc) {
+  const stored = storedMedia[slotId];
+  if (stored && stored.dataUrl && !failedImageUrls.has(stored.dataUrl)) {
+    return { src: stored.dataUrl, isUploaded: true, fileName: stored.fileName };
+  }
+  if (staticSrc && !failedImageUrls.has(staticSrc)) {
+    return { src: staticSrc, isUploaded: false, fileName: null };
+  }
+  return { src: null, isUploaded: false, fileName: null };
+}
+
+function getAllMediaSlots() {
+  const slots = [
+    {
+      slotId: PORTFOLIO.media.heroPortrait.slotId,
+      group: 'Portraits',
+      title: 'Homepage Hero Portrait',
+      subtitle: PORTFOLIO.media.heroPortrait.placeholderSub,
+      staticSrc: PORTFOLIO.media.heroPortrait.src,
+      recommendedFile: PORTFOLIO.media.heroPortrait.recommendedFile,
+    },
+    {
+      slotId: PORTFOLIO.media.aboutPortrait.slotId,
+      group: 'Portraits',
+      title: 'About Me Portrait',
+      subtitle: PORTFOLIO.media.aboutPortrait.placeholderSub,
+      staticSrc: PORTFOLIO.media.aboutPortrait.src,
+      recommendedFile: PORTFOLIO.media.aboutPortrait.recommendedFile,
+    },
+  ];
+
+  for (const study of PORTFOLIO.projects.items) {
+    for (const shot of study.screenshots) {
+      slots.push({
+        slotId: shot.slotId,
+        group: study.number,
+        title: `${study.number} — ${shot.label}`,
+        subtitle: shot.placeholderSub,
+        staticSrc: shot.src,
+        recommendedFile: shot.recommendedFile,
+      });
+    }
+  }
+
+  return slots;
+}
+
 function showToast(message) {
   const toast = document.getElementById('editorial-toast');
   if (!toast) return;
@@ -36,7 +92,7 @@ function showToast(message) {
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => {
     toast.classList.remove('is-visible');
-  }, 2400);
+  }, 2600);
 }
 
 /* ==========================================================================
@@ -106,7 +162,10 @@ function renderFooter() {
       <div class="container footer-inner">
         <div class="footer-brand">${escapeHtml(PORTFOLIO.person.fullName.toUpperCase())}</div>
         <div class="footer-meta">&copy; ${year} &middot; ${escapeHtml(PORTFOLIO.person.role)} &middot; Editorial Portfolio</div>
-        <a href="#top" class="footer-top" id="back-to-top">BACK TO TOP &uarr;</a>
+        <div class="footer-actions">
+          <button type="button" class="footer-top" id="open-media-manager">MANAGE PHOTOS</button>
+          <a href="#top" class="footer-top" id="back-to-top">BACK TO TOP &uarr;</a>
+        </div>
       </div>
     </footer>
   `;
@@ -116,7 +175,29 @@ function renderFooter() {
    HOMEPAGE SECTIONS
    ========================================================================== */
 function renderHeroSection() {
-  const { person } = PORTFOLIO;
+  const { person, media } = PORTFOLIO;
+  const heroSlot = media.heroPortrait;
+  const resolved = resolveSlotSrc(heroSlot.slotId, heroSlot.src);
+
+  const portraitBody = resolved.src
+    ? `<img src="${escapeHtml(resolved.src)}" alt="${escapeHtml(heroSlot.alt)}" data-managed-img="${heroSlot.slotId}" />`
+    : `
+      <div class="hero-portrait__placeholder">
+        <div class="hero-portrait__monogram">${escapeHtml(person.initials)}</div>
+        <div class="hero-portrait__rule" aria-hidden="true"></div>
+        <div class="hero-portrait__label">${escapeHtml(heroSlot.placeholderTitle)}</div>
+        <div class="hero-portrait__sub">JPG &middot; PNG &middot; WebP</div>
+      </div>
+    `;
+
+  const captionAction = resolved.src
+    ? `
+      <span class="media-inline-actions">
+        <button type="button" class="media-inline-action" data-upload-slot="${heroSlot.slotId}">REPLACE PHOTO</button>
+        ${resolved.isUploaded ? `<button type="button" class="media-inline-action" data-remove-slot="${heroSlot.slotId}">REMOVE</button>` : ''}
+      </span>
+    `
+    : `<button type="button" class="media-inline-action" data-upload-slot="${heroSlot.slotId}">UPLOAD PHOTO</button>`;
 
   return `
     <section class="hero section--ivory" id="home">
@@ -151,45 +232,17 @@ function renderHeroSection() {
             </a>
           </div>
 
-          <aside class="report-plate" aria-label="Illustrative Analytical Report Specimen">
-            <div class="report-plate__top">
-              <div class="report-plate__fig">
-                <span>FIG. 01</span> ANALYTICAL REPORT SPECIMEN
-              </div>
-              <div class="plate-tabs" role="tablist" aria-label="Specimen view selector">
-                <button
-                  type="button"
-                  role="tab"
-                  class="plate-tab ${activeHeroPlate === 'variance' ? 'is-active' : ''}"
-                  aria-selected="${activeHeroPlate === 'variance'}"
-                  data-plate-view="variance"
-                >MARGIN VARIANCE</button>
-                <button
-                  type="button"
-                  role="tab"
-                  class="plate-tab ${activeHeroPlate === 'channels' ? 'is-active' : ''}"
-                  aria-selected="${activeHeroPlate === 'channels'}"
-                  data-plate-view="channels"
-                >CHANNEL MIX</button>
-                <button
-                  type="button"
-                  role="tab"
-                  class="plate-tab ${activeHeroPlate === 'ledger' ? 'is-active' : ''}"
-                  aria-selected="${activeHeroPlate === 'ledger'}"
-                  data-plate-view="ledger"
-                >DATA LEDGER</button>
+          <figure class="hero-portrait">
+            <div class="hero-portrait__mount">
+              <div class="hero-portrait__frame">
+                ${portraitBody}
               </div>
             </div>
-
-            <div class="report-plate__body" id="hero-plate-body">
-              ${renderHeroPlateContent(activeHeroPlate)}
-            </div>
-
-            <div class="report-plate__foot">
-              <span>Illustrative analytical specimen &middot; Demonstrates structured visual reporting.</span>
-              <span class="tabular">PLATE I</span>
-            </div>
-          </aside>
+            <figcaption class="hero-portrait__caption">
+              <span>${escapeHtml(heroSlot.caption)}</span>
+              ${captionAction}
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -197,16 +250,29 @@ function renderHeroSection() {
 }
 
 function renderAboutSection() {
-  const { about, person } = PORTFOLIO;
+  const { about, person, media } = PORTFOLIO;
+  const aboutSlot = media.aboutPortrait;
+  const resolved = resolveSlotSrc(aboutSlot.slotId, aboutSlot.src);
 
-  const portraitVisual = person.portraitSrc
-    ? `<img src="${escapeHtml(person.portraitSrc)}" alt="${escapeHtml(person.portraitAlt)}" />`
+  const portraitBody = resolved.src
+    ? `<img src="${escapeHtml(resolved.src)}" alt="${escapeHtml(aboutSlot.alt)}" data-managed-img="${aboutSlot.slotId}" />`
     : `
-      <div class="portrait-frame__inner" aria-hidden="true"></div>
-      <div class="portrait-frame__monogram">${escapeHtml(person.initials)}</div>
-      <div class="portrait-frame__rule" aria-hidden="true"></div>
-      <div class="portrait-frame__label">PORTRAIT PLACEHOLDER<br />3 : 4 EDITORIAL PLATE</div>
+      <div class="portrait-placeholder">
+        <div class="portrait-frame__monogram">${escapeHtml(person.initials)}</div>
+        <div class="portrait-frame__rule" aria-hidden="true"></div>
+        <div class="portrait-frame__label">${escapeHtml(aboutSlot.placeholderTitle)}</div>
+        <div class="portrait-frame__sub">3 : 4 Editorial Frame &middot; JPG / PNG / WebP</div>
+      </div>
     `;
+
+  const captionAction = resolved.src
+    ? `
+      <span class="media-inline-actions">
+        <button type="button" class="media-inline-action" data-upload-slot="${aboutSlot.slotId}">REPLACE</button>
+        ${resolved.isUploaded ? `<button type="button" class="media-inline-action" data-remove-slot="${aboutSlot.slotId}">REMOVE</button>` : ''}
+      </span>
+    `
+    : `<button type="button" class="media-inline-action" data-upload-slot="${aboutSlot.slotId}">UPLOAD PHOTO</button>`;
 
   return `
     <section class="section section--ivory section--ruled-top" id="about">
@@ -223,6 +289,18 @@ function renderAboutSection() {
         </div>
 
         <div class="about-grid">
+          <figure class="portrait-figure">
+            <div class="portrait-mount">
+              <div class="portrait-frame">
+                ${portraitBody}
+              </div>
+            </div>
+            <figcaption class="portrait-caption">
+              <span>${escapeHtml(aboutSlot.caption)}</span>
+              ${captionAction}
+            </figcaption>
+          </figure>
+
           <div class="biography-body">
             <p class="biography-lead">
               &ldquo;${escapeHtml(about.lead)}&rdquo;
@@ -245,16 +323,6 @@ function renderAboutSection() {
                 .join('')}
             </dl>
           </div>
-
-          <figure class="portrait-figure">
-            <div class="portrait-frame">
-              ${portraitVisual}
-            </div>
-            <figcaption class="portrait-caption">
-              <span>${escapeHtml(person.fullName)}</span>
-              <span class="portrait-caption__plate">PORTRAIT PLATE</span>
-            </figcaption>
-          </figure>
         </div>
       </div>
     </section>
@@ -324,46 +392,76 @@ function renderSelectedWorkSection() {
 
         <div class="projects-stack">
           ${projects.items
-            .map(
-              (study) => `
-            <article class="project-entry">
-              <a
-                href="#/study/${study.id}"
-                class="project-preview"
-                aria-label="Open research brief: ${escapeHtml(study.title)}"
-              >
-                <div class="project-preview__bar">
-                  <strong>${escapeHtml(study.number)}</strong>
-                  <span>${escapeHtml(study.tools.join(' · '))}</span>
-                </div>
-                <div class="project-preview__plate">
-                  ${renderProjectPlate(study.plateType, false)}
-                </div>
-              </a>
+            .map((study) => {
+              const slot = study.previewSlot;
+              const resolved = resolveSlotSrc(slot.slotId, slot.src);
 
-              <div class="project-content">
-                <div class="project-meta">
-                  <span class="project-meta__num">${escapeHtml(study.number)}</span>
-                  <span class="project-meta__status">${escapeHtml(study.status)}</span>
-                </div>
+              const canvasContent = resolved.src
+                ? `<img src="${escapeHtml(resolved.src)}" alt="${escapeHtml(slot.alt)}" data-managed-img="${slot.slotId}" />`
+                : `
+                  <div class="project-placeholder">
+                    <div class="project-placeholder__num tabular">${escapeHtml(study.id)}</div>
+                    <div class="project-placeholder__rule" aria-hidden="true"></div>
+                    <div class="project-placeholder__title">${escapeHtml(slot.placeholderTitle)}</div>
+                    <div class="project-placeholder__sub">${escapeHtml(study.categoryLabel)}</div>
+                  </div>
+                `;
 
-                <h3 class="project-title">
-                  <a href="#/study/${study.id}">${escapeHtml(study.title)}</a>
-                </h3>
+              const footAction = resolved.src
+                ? `
+                  <span class="media-inline-actions">
+                    <button type="button" class="media-inline-action" data-upload-slot="${slot.slotId}">REPLACE IMAGE</button>
+                    ${resolved.isUploaded ? `<button type="button" class="media-inline-action" data-remove-slot="${slot.slotId}">REMOVE</button>` : ''}
+                  </span>
+                `
+                : `<button type="button" class="media-inline-action" data-upload-slot="${slot.slotId}">UPLOAD SCREENSHOT</button>`;
 
-                <div class="project-tools">
-                  ${study.tools.map((t) => escapeHtml(t)).join('<span>/</span>')}
-                </div>
+              return `
+                <article class="project-entry">
+                  <div class="project-preview">
+                    <div class="project-preview__bar">
+                      <strong>${escapeHtml(study.number)}</strong>
+                      <span>${escapeHtml(study.categoryLabel)}</span>
+                    </div>
 
-                <p class="project-desc">${escapeHtml(study.shortDescription)}</p>
+                    <a
+                      href="#/study/${study.id}"
+                      class="project-preview__canvas"
+                      aria-label="Open research brief: ${escapeHtml(study.title)}"
+                    >
+                      ${canvasContent}
+                    </a>
 
-                <a href="#/study/${study.id}" class="editorial-link">
-                  <span>READ RESEARCH BRIEF</span>
-                  <span class="editorial-link__arrow" aria-hidden="true">&rarr;</span>
-                </a>
-              </div>
-            </article>`
-            )
+                    <div class="project-preview__foot">
+                      <span>${resolved.fileName ? escapeHtml(resolved.fileName) : 'JPG · PNG · WebP'}</span>
+                      ${footAction}
+                    </div>
+                  </div>
+
+                  <div class="project-content">
+                    <div class="project-meta">
+                      <span class="project-meta__num">${escapeHtml(study.number)}</span>
+                      <span class="project-meta__status">${escapeHtml(study.status)}</span>
+                    </div>
+
+                    <h3 class="project-title">
+                      <a href="#/study/${study.id}">${escapeHtml(study.title)}</a>
+                    </h3>
+
+                    <div class="project-tools">
+                      ${study.tools.map((t) => escapeHtml(t)).join('<span>/</span>')}
+                    </div>
+
+                    <p class="project-desc">${escapeHtml(study.shortDescription)}</p>
+
+                    <a href="#/study/${study.id}" class="editorial-link">
+                      <span>READ RESEARCH BRIEF</span>
+                      <span class="editorial-link__arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                  </div>
+                </article>
+              `;
+            })
             .join('')}
         </div>
       </div>
@@ -483,7 +581,7 @@ function renderContactSection() {
 }
 
 /* ==========================================================================
-   DEDICATED PROJECT DETAIL PUBLICATION VIEW
+   DEDICATED PROJECT DETAIL PUBLICATION VIEW (MULTI-SCREENSHOT EXHIBITS)
    ========================================================================== */
 function renderStudyPage(studyId) {
   const studies = PORTFOLIO.projects.items;
@@ -527,25 +625,58 @@ function renderStudyPage(studyId) {
               <dd>${escapeHtml(study.specs.primaryTools)}</dd>
             </div>
             <div class="study-spec-row">
-              <dt>Status</dt>
-              <dd>${escapeHtml(study.specs.datasetStatus)}</dd>
+              <dt>Exhibits</dt>
+              <dd>${escapeHtml(study.specs.imageSpace)}</dd>
             </div>
             <div class="study-spec-row">
-              <dt>Artifacts</dt>
-              <dd>${escapeHtml(study.specs.deliverables)}</dd>
+              <dt>Status</dt>
+              <dd>${escapeHtml(study.specs.datasetStatus)}</dd>
             </div>
           </dl>
         </header>
 
-        <figure class="study-exhibit">
-          <div class="study-exhibit__head">
-            <span>EXHIBIT I &mdash; ${escapeHtml(study.number)} VISUAL PLATE</span>
-            <span>PLACEHOLDER STRUCTURE</span>
-          </div>
-          <div class="study-exhibit__body">
-            ${renderProjectPlate(study.plateType, true)}
-          </div>
-        </figure>
+        <section class="study-gallery" aria-label="Project screenshot exhibits">
+          ${study.screenshots
+            .map((shot, sIdx) => {
+              const resolved = resolveSlotSrc(shot.slotId, shot.src);
+              const exhibitContent = resolved.src
+                ? `<img src="${escapeHtml(resolved.src)}" alt="${escapeHtml(shot.label)}" data-managed-img="${shot.slotId}" />`
+                : `
+                  <div class="project-placeholder">
+                    <div class="project-placeholder__num tabular">0${sIdx + 1}</div>
+                    <div class="project-placeholder__rule" aria-hidden="true"></div>
+                    <div class="project-placeholder__title">${escapeHtml(shot.placeholderTitle)}</div>
+                    <div class="project-placeholder__sub">${escapeHtml(shot.placeholderSub)}</div>
+                  </div>
+                `;
+
+              const actions = resolved.src
+                ? `
+                  <span class="media-inline-actions">
+                    <button type="button" class="media-inline-action" data-upload-slot="${shot.slotId}">REPLACE</button>
+                    ${resolved.isUploaded ? `<button type="button" class="media-inline-action" data-remove-slot="${shot.slotId}">REMOVE</button>` : ''}
+                  </span>
+                `
+                : `<button type="button" class="media-inline-action" data-upload-slot="${shot.slotId}">UPLOAD SCREENSHOT</button>`;
+
+              return `
+                <figure class="study-exhibit">
+                  <div class="study-exhibit__head">
+                    <strong>${escapeHtml(shot.label)}</strong>
+                    <span>JPG &middot; PNG &middot; WebP</span>
+                  </div>
+                  <div class="study-exhibit__canvas">
+                    ${exhibitContent}
+                  </div>
+                  <figcaption class="study-exhibit__foot">
+                    <span>${resolved.fileName ? escapeHtml(resolved.fileName) : escapeHtml(shot.recommendedFile)}</span>
+                    ${actions}
+                  </figcaption>
+                </figure>
+              `;
+            })
+            .join('')}
+        </section>
 
         <section class="study-body-grid">
           <div class="study-body-grid__label"><span>01</span> EXECUTIVE SUMMARY</div>
@@ -636,7 +767,7 @@ function renderStudyPage(studyId) {
 }
 
 /* ==========================================================================
-   CURRICULUM VITAE PLACEHOLDER SHEET (PRINTABLE)
+   MODALS — CV SHEET & EDITORIAL MEDIA MANAGER
    ========================================================================== */
 function renderCvSheetModal() {
   const { person, expertise } = PORTFOLIO;
@@ -694,6 +825,79 @@ function renderCvSheetModal() {
   `;
 }
 
+function renderMediaManagerModal() {
+  const slots = getAllMediaSlots();
+  const uploadedCount = Object.keys(storedMedia).length;
+
+  return `
+    <div class="sheet-backdrop" id="media-manager-backdrop" ${mediaManagerOpen ? '' : 'hidden'} role="dialog" aria-modal="true" aria-labelledby="media-manager-title">
+      <div class="sheet-dialog">
+        <div class="sheet-dialog__top">
+          <div class="folio-label">
+            <span class="folio-label__num">MEDIA</span>
+            <span>/</span>
+            <span>PHOTOGRAPH &amp; SCREENSHOT MANAGER</span>
+          </div>
+          <button type="button" class="sheet-dialog__close" id="close-media-manager">CLOSE &times;</button>
+        </div>
+
+        <h2 id="media-manager-title" class="section-title" style="font-size: 2rem; margin-bottom: 0.6rem;">
+          Portfolio Image Spaces
+        </h2>
+        <p style="font-size: 0.88rem; line-height: 1.7; color: var(--text-charcoal-muted);">
+          Upload real portraits and project screenshots (<strong>JPG, PNG, WebP</strong>) to preview them immediately in this browser while preserving natural proportions. For permanent online publishing, save your images in <code>public/images/</code> and reference them in <code>src/data/portfolio.js</code>.
+        </p>
+
+        <div class="media-manager-list">
+          ${slots
+            .map((slot) => {
+              const resolved = resolveSlotSrc(slot.slotId, slot.staticSrc);
+              return `
+                <div class="media-manager-row">
+                  <div class="media-manager-thumb">
+                    ${
+                      resolved.src
+                        ? `<img src="${escapeHtml(resolved.src)}" alt="${escapeHtml(slot.title)}" />`
+                        : '<span>EMPTY</span>'
+                    }
+                  </div>
+                  <div>
+                    <div class="media-manager-row__title">${escapeHtml(slot.title)}</div>
+                    <div class="media-manager-row__meta">
+                      ${resolved.fileName ? `Uploaded: ${escapeHtml(resolved.fileName)}` : escapeHtml(slot.recommendedFile)}
+                    </div>
+                  </div>
+                  <div class="media-inline-actions">
+                    <button type="button" class="media-inline-action" data-upload-slot="${slot.slotId}">
+                      ${resolved.src ? 'REPLACE' : 'UPLOAD'}
+                    </button>
+                    ${
+                      resolved.isUploaded
+                        ? `<button type="button" class="media-inline-action" data-remove-slot="${slot.slotId}">REMOVE</button>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+          ${
+            uploadedCount > 0
+              ? `<button type="button" class="sheet-dialog__close" id="clear-all-media">RESET ALL BROWSER UPLOADS</button>`
+              : `<span style="font-size: 0.74rem; color: var(--text-charcoal-muted);">Supports JPG, PNG &amp; WebP &middot; Original proportions preserved</span>`
+          }
+          <button type="button" class="editorial-link" id="done-media-manager">
+            <span>RETURN TO PORTFOLIO</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 /* ==========================================================================
    APPLICATION RENDER & EVENTS
    ========================================================================== */
@@ -729,6 +933,14 @@ function renderApp() {
     ${mainContent}
     ${renderFooter()}
     ${renderCvSheetModal()}
+    ${renderMediaManagerModal()}
+    <input
+      type="file"
+      id="portfolio-file-input"
+      class="sr-only"
+      accept="${ALLOWED_EXTENSIONS},image/jpeg,image/png,image/webp"
+      aria-label="Upload photograph or project screenshot"
+    />
     <div class="editorial-toast" id="editorial-toast" role="status" aria-live="polite"></div>
   `;
 
@@ -761,7 +973,7 @@ function bindEvents(route) {
     });
   }
 
-  // Navigation links (handles cross-view jump from Study page back to homepage section)
+  // Navigation links
   document.querySelectorAll('[data-nav-target]').forEach((link) => {
     link.addEventListener('click', (event) => {
       const target = link.getAttribute('data-nav-target');
@@ -775,7 +987,6 @@ function bindEvents(route) {
       if (route.view === 'study') {
         event.preventDefault();
         window.location.hash = `#${target}`;
-        // After hashchange renders homepage, scroll cleanly to section
         window.setTimeout(() => scrollToSection(target), 30);
       } else {
         event.preventDefault();
@@ -795,23 +1006,91 @@ function bindEvents(route) {
     });
   }
 
-  // Hero analytical specimen tabs
-  const plateBody = document.getElementById('hero-plate-body');
-  document.querySelectorAll('[data-plate-view]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const nextView = btn.getAttribute('data-plate-view');
-      if (!nextView || nextView === activeHeroPlate) return;
-      activeHeroPlate = nextView;
-      document.querySelectorAll('[data-plate-view]').forEach((b) => {
-        const isSelected = b.getAttribute('data-plate-view') === activeHeroPlate;
-        b.classList.toggle('is-active', isSelected);
-        b.setAttribute('aria-selected', String(isSelected));
-      });
-      if (plateBody) {
-        plateBody.innerHTML = renderHeroPlateContent(activeHeroPlate);
+  // Graceful image error fallback (never leave broken image icons)
+  document.querySelectorAll('img[data-managed-img]').forEach((img) => {
+    img.addEventListener('error', () => {
+      const src = img.getAttribute('src');
+      if (src) {
+        failedImageUrls.add(src);
+        renderApp();
       }
     });
   });
+
+  // Upload & Remove actions for portraits and project screenshots
+  const fileInput = document.getElementById('portfolio-file-input');
+  document.querySelectorAll('[data-upload-slot]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pendingUploadSlotId = btn.getAttribute('data-upload-slot');
+      if (fileInput) {
+        fileInput.value = '';
+        fileInput.click();
+      }
+    });
+  });
+
+  if (fileInput) {
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file || !pendingUploadSlotId) return;
+      try {
+        const record = await saveMediaSlot(pendingUploadSlotId, file);
+        storedMedia[pendingUploadSlotId] = record;
+        failedImageUrls.delete(record.dataUrl);
+        renderApp();
+        showToast('Image updated cleanly');
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Unsupported image format');
+      } finally {
+        pendingUploadSlotId = null;
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-remove-slot]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const slotId = btn.getAttribute('data-remove-slot');
+      if (!slotId) return;
+      await removeMediaSlot(slotId);
+      delete storedMedia[slotId];
+      renderApp();
+      showToast('Restored editorial placeholder');
+    });
+  });
+
+  // Media Manager modal controls
+  const openMediaBtn = document.getElementById('open-media-manager');
+  const mediaBackdrop = document.getElementById('media-manager-backdrop');
+  const closeMediaBtn = document.getElementById('close-media-manager');
+  const doneMediaBtn = document.getElementById('done-media-manager');
+  const clearAllBtn = document.getElementById('clear-all-media');
+
+  const closeMediaManager = () => {
+    mediaManagerOpen = false;
+    if (mediaBackdrop) mediaBackdrop.hidden = true;
+  };
+
+  if (openMediaBtn) {
+    openMediaBtn.addEventListener('click', () => {
+      mediaManagerOpen = true;
+      renderApp();
+    });
+  }
+  if (closeMediaBtn) closeMediaBtn.addEventListener('click', closeMediaManager);
+  if (doneMediaBtn) doneMediaBtn.addEventListener('click', closeMediaManager);
+  if (mediaBackdrop) {
+    mediaBackdrop.addEventListener('click', (e) => {
+      if (e.target === mediaBackdrop) closeMediaManager();
+    });
+  }
+  if (clearAllBtn) {
+    clearAllBtn.addEventListener('click', async () => {
+      await clearAllStoredMedia();
+      storedMedia = {};
+      renderApp();
+      showToast('All browser uploads cleared');
+    });
+  }
 
   // Copy email action
   document.querySelectorAll('[data-copy-email]').forEach((btn) => {
@@ -833,7 +1112,7 @@ function bindEvents(route) {
   const closeCvSecondary = document.getElementById('close-cv-sheet-secondary');
   const printCv = document.getElementById('print-cv-sheet');
 
-  const closeModal = () => {
+  const closeCvModal = () => {
     if (cvBackdrop) cvBackdrop.hidden = true;
   };
 
@@ -842,11 +1121,11 @@ function bindEvents(route) {
       cvBackdrop.hidden = false;
     });
   }
-  if (closeCv) closeCv.addEventListener('click', closeModal);
-  if (closeCvSecondary) closeCvSecondary.addEventListener('click', closeModal);
+  if (closeCv) closeCv.addEventListener('click', closeCvModal);
+  if (closeCvSecondary) closeCvSecondary.addEventListener('click', closeCvModal);
   if (cvBackdrop) {
     cvBackdrop.addEventListener('click', (e) => {
-      if (e.target === cvBackdrop) closeModal();
+      if (e.target === cvBackdrop) closeCvModal();
     });
   }
   if (printCv) {
@@ -893,6 +1172,7 @@ function setupScrollSpy() {
 window.addEventListener('hashchange', () => {
   const route = getCurrentRoute();
   mobileMenuOpen = false;
+  mediaManagerOpen = false;
   renderApp();
   if (route.view === 'study') {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -901,15 +1181,25 @@ window.addEventListener('hashchange', () => {
   }
 });
 
-// Escape closes CV sheet
+// Escape closes active modal
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     const cvBackdrop = document.getElementById('cv-sheet-backdrop');
     if (cvBackdrop && !cvBackdrop.hidden) {
       cvBackdrop.hidden = true;
     }
+    if (mediaManagerOpen) {
+      mediaManagerOpen = false;
+      const mediaBackdrop = document.getElementById('media-manager-backdrop');
+      if (mediaBackdrop) mediaBackdrop.hidden = true;
+    }
   }
 });
 
-// Initial mount
-renderApp();
+// Hydrate stored browser uploads before initial render
+async function bootstrap() {
+  storedMedia = await loadAllStoredMedia();
+  renderApp();
+}
+
+bootstrap();

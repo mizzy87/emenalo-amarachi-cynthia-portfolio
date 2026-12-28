@@ -4,11 +4,15 @@ A timeless, Swiss-editorial personal portfolio website designed for **Emenalo Am
 
 **Live Site:** https://emenalo-amarachi-cynthia-portfolio.vercel.app
 
-## Design Direction
+## Design Direction & Image Architecture
 
 - **Palette:** Warm Ivory (`#F5F2EA`), Deep Midnight Navy (`#172536`), Charcoal Black (`#242424`), and Muted Antique Gold (`#A68A59`) used sparingly.
 - **Typography:** Cormorant Garamond for display headings paired with Inter (tabular numerals) for body copy and analytical tables.
-- **Structure:** Asymmetric hero with interactive editorial analytical specimen plate, biography with portrait plate placeholder, typographic expertise ledger (Excel, SQL, Power BI, Power Query), research-publication style Selected Work with dedicated study pages, six-stage Analytical Approach, and Correspondence directory.
+- **Dedicated Image Spaces (JPG, PNG, WebP):**
+  - **Homepage Portrait:** ~40% right-hand editorial portrait frame mounted on Deep Midnight Navy (`4:5` proportional crop).
+  - **About Me Photograph:** Editorial two-column layout with a `3:4` portrait plate alongside the biography.
+  - **Project Screenshots:** Dedicated `16:10` archival image spaces for Excel spreadsheet screenshots, SQL query screenshots, Power BI dashboards, and data visualization reports (both on Selected Work previews and multi-exhibit Study detail pages), preserving original proportions without distortion.
+  - **Built-In Media Manager:** Upload, replace, or remove photographs and screenshots directly in the browser for instant preview, or place finalized files in [`public/images/`](./public/images/README.md) and link them in [`src/data/portfolio.js`](./src/data/portfolio.js).
 
 ## Local Development
 
@@ -22,7 +26,3 @@ Build for production:
 ```bash
 npm run build
 ```
-
-## Updating Content
-
-All biography copy, portrait image path, project case studies, contact links, and CV references are managed in [`src/data/portfolio.js`](./src/data/portfolio.js).

@@ -1,8 +1,9 @@
 /**
- * Portfolio Content Repository — Emenalo Amarachi Cynthia
+ * Portfolio Content & Image Slot Repository — Emenalo Amarachi Cynthia
  * ---------------------------------------------------------------------------
- * Update biography copy, portrait image, contact URLs, CV link, and real
- * project case studies directly in this file without modifying layout code.
+ * Replace biography copy, portrait paths, project screenshots (JPG, PNG, WebP),
+ * contact links, and CV files here for permanent deployment, or preview photos
+ * immediately in the browser via the built-in Media Manager.
  */
 
 export const PORTFOLIO = {
@@ -13,8 +14,34 @@ export const PORTFOLIO = {
     toolsLine: ['Excel', 'SQL', 'Power BI'],
     introduction:
       'I am passionate about transforming raw data into meaningful insights that support better business decisions.',
-    portraitSrc: null, // Replace null with e.g. '/images/portrait.jpg' when supplied
-    portraitAlt: 'Portrait of Emenalo Amarachi Cynthia',
+  },
+
+  /**
+   * DEDICATED PORTRAIT IMAGE SPACES
+   * Set `src` to e.g. './images/hero-portrait.jpg' when uploading static files.
+   * Supports JPG, PNG, and WebP. Leaving `src: null` renders an editorial placeholder.
+   */
+  media: {
+    heroPortrait: {
+      slotId: 'hero-portrait',
+      src: null,
+      alt: 'Portrait photograph of Emenalo Amarachi Cynthia',
+      placeholderTitle: 'Portrait Photograph',
+      placeholderSub: 'Homepage Hero · 4 : 5 Editorial Frame',
+      caption: 'Emenalo Amarachi Cynthia',
+      plateRef: 'PLATE I',
+      recommendedFile: 'public/images/hero-portrait.jpg',
+    },
+    aboutPortrait: {
+      slotId: 'about-portrait',
+      src: null,
+      alt: 'Professional editorial portrait of Emenalo Amarachi Cynthia',
+      placeholderTitle: 'Portrait Photograph',
+      placeholderSub: 'About Biography · 3 : 4 Editorial Frame',
+      caption: 'Emenalo Amarachi Cynthia — Editorial Portrait',
+      plateRef: 'PLATE II',
+      recommendedFile: 'public/images/about-portrait.jpg',
+    },
   },
 
   navigation: [
@@ -27,9 +54,7 @@ export const PORTFOLIO = {
 
   /**
    * ABOUT / BIOGRAPHY
-   * Preserves the supplied statement verbatim without fabricating unverified
-   * credentials. Replace `paragraphs` with the full supplied biography text
-   * whenever final copy is ready.
+   * Preserves the supplied statement faithfully without fabricating achievements.
    */
   about: {
     folioNum: '01',
@@ -110,37 +135,66 @@ export const PORTFOLIO = {
   },
 
   /**
-   * SELECTED WORK (RESEARCH PUBLICATION PLACEHOLDERS)
-   * Honest structural placeholders ready for real project files, datasets,
-   * findings, and screenshots when supplied.
+   * SELECTED WORK (RESEARCH PUBLICATION PLACEHOLDERS WITH DEDICATED IMAGE SPACES)
+   * Reserves dedicated screenshot spaces for:
+   *   - Excel spreadsheet screenshots (Study 01)
+   *   - SQL query screenshots (Study 02)
+   *   - Power BI dashboards (Study 03)
+   *   - Data visualization reports (Study 04)
    */
   projects: {
     folioNum: '03',
     folioLabel: 'SELECTED WORK',
     heading: 'Analytical Studies & Research Briefs',
     subtitle:
-      'Structured as formal analytical publications. Each entry currently serves as an architectural placeholder awaiting finalized datasets, workbooks, and verified findings.',
+      'Structured as formal analytical publications with dedicated spaces for Excel spreadsheets, SQL queries, Power BI dashboards, and data visualization reports.',
     noticeTag: 'ARCHIVE STATUS — PLACEHOLDER EDITION',
     noticeText:
-      'No fabricated metrics or invented results are shown. Replace each brief in src/data/portfolio.js once project materials are supplied.',
+      'No fabricated results or stock imagery are used. Upload real project screenshots (JPG, PNG, WebP) directly or place them in public/images/.',
     items: [
       {
         id: '01',
         number: 'STUDY 01',
-        plateType: 'excel-diagnostic',
+        categoryLabel: 'Excel Spreadsheet Screenshot',
         status: 'Placeholder · Ready for Project Material',
         title: 'Commercial Performance & Margin Diagnostic Study',
         tools: ['Excel', 'Power Query'],
         shortDescription:
           'Publication placeholder for an end-to-end spreadsheet and Power Query analysis examining revenue composition, cost variance, and operational performance across reporting periods.',
+        previewSlot: {
+          slotId: 'study-01-preview',
+          src: null,
+          alt: 'Excel spreadsheet screenshot for Study 01',
+          placeholderTitle: 'Project Preview',
+          placeholderSub: 'Excel Spreadsheet Screenshot · JPG / PNG / WebP',
+          recommendedFile: 'public/images/study-01-excel-overview.png',
+        },
+        screenshots: [
+          {
+            slotId: 'study-01-preview',
+            label: 'Exhibit I — Excel Spreadsheet Screenshot',
+            placeholderTitle: 'Project Preview',
+            placeholderSub: 'Primary Excel workbook or summary sheet screenshot',
+            src: null,
+            recommendedFile: 'public/images/study-01-excel-overview.png',
+          },
+          {
+            slotId: 'study-01-detail',
+            label: 'Exhibit II — Pivot Table & Power Query View',
+            placeholderTitle: 'Project Preview',
+            placeholderSub: 'Supporting pivot schedule, formula audit, or Power Query steps',
+            src: null,
+            recommendedFile: 'public/images/study-01-excel-detail.png',
+          },
+        ],
         specs: {
-          documentType: 'Analytical Workbook & Brief',
+          documentType: 'Excel Analytical Workbook & Brief',
           primaryTools: 'Microsoft Excel, Power Query',
-          datasetStatus: 'Awaiting supplied dataset',
-          deliverables: 'Cleaned workbook, pivot ledger, executive summary',
+          imageSpace: 'Excel Spreadsheet Screenshots',
+          datasetStatus: 'Awaiting supplied dataset & screenshots',
         },
         executiveSummary:
-          'This research brief is reserved for an upcoming Excel and Power Query analytical project. Once actual source data is supplied, this section will summarize the core business problem, the analytical scope, and the principal commercial conclusions supported by the workbook.',
+          'This research brief is reserved for an upcoming Excel and Power Query analytical project. Once actual source data and workbook screenshots are supplied, this section will summarize the business problem, analytical scope, and commercial findings.',
         businessQuestions: [
           {
             label: 'Primary Objective',
@@ -191,28 +245,50 @@ let
     RemovedNulls = Table.SelectRows(CleanedTypes, each [Revenue] <> null)
 in
     RemovedNulls`,
-        links: [
-          { label: 'Workbook File (Pending)', href: null },
-          { label: 'GitHub Repository (Pending)', href: null },
-        ],
       },
       {
         id: '02',
         number: 'STUDY 02',
-        plateType: 'sql-cohort',
+        categoryLabel: 'SQL Query Screenshot',
         status: 'Placeholder · Ready for Project Material',
         title: 'Relational Customer Retention & Cohort Investigation',
         tools: ['SQL', 'Excel'],
         shortDescription:
           'Publication placeholder for a SQL-driven relational database study investigating customer ordering behavior, retention intervals, and segment concentration.',
+        previewSlot: {
+          slotId: 'study-02-preview',
+          src: null,
+          alt: 'SQL query screenshot for Study 02',
+          placeholderTitle: 'Project Preview',
+          placeholderSub: 'SQL Query Screenshot · JPG / PNG / WebP',
+          recommendedFile: 'public/images/study-02-sql-query.png',
+        },
+        screenshots: [
+          {
+            slotId: 'study-02-preview',
+            label: 'Exhibit I — SQL Query Screenshot',
+            placeholderTitle: 'Project Preview',
+            placeholderSub: 'Primary SQL editor query & schema interrogation screenshot',
+            src: null,
+            recommendedFile: 'public/images/study-02-sql-query.png',
+          },
+          {
+            slotId: 'study-02-detail',
+            label: 'Exhibit II — Query Output & Cohort Result Table',
+            placeholderTitle: 'Project Preview',
+            placeholderSub: 'Verified SQL result set or exported cohort matrix screenshot',
+            src: null,
+            recommendedFile: 'public/images/study-02-sql-output.png',
+          },
+        ],
         specs: {
           documentType: 'SQL Investigation & Findings Memo',
           primaryTools: 'SQL, Microsoft Excel',
-          datasetStatus: 'Awaiting supplied relational schema',
-          deliverables: 'Documented SQL scripts, cohort matrix, analytical memo',
+          imageSpace: 'SQL Query Screenshots',
+          datasetStatus: 'Awaiting supplied relational schema & screenshots',
         },
         executiveSummary:
-          'This research brief is reserved for a relational SQL case study. Upon supplying the project repository and verified query outputs, this monograph will present the database schema, cohort definitions, and empirically grounded findings on customer activity.',
+          'This research brief is reserved for a relational SQL case study. Upon supplying the query scripts, query screenshots, and verified outputs, this monograph will present the database schema, cohort definitions, and customer activity findings.',
         businessQuestions: [
           {
             label: 'Retention Dynamics',
@@ -271,28 +347,50 @@ cohort_activity AS (
 SELECT *
 FROM cohort_activity
 ORDER BY cohort_date, order_date;`,
-        links: [
-          { label: 'SQL Script Archive (Pending)', href: null },
-          { label: 'Schema Documentation (Pending)', href: null },
-        ],
       },
       {
         id: '03',
         number: 'STUDY 03',
-        plateType: 'powerbi-model',
+        categoryLabel: 'Power BI Dashboard',
         status: 'Placeholder · Ready for Project Material',
-        title: 'Executive Operations & KPI Reporting Architecture',
+        title: 'Executive Operations & KPI Dashboard Architecture',
         tools: ['Power BI', 'Power Query', 'DAX'],
         shortDescription:
-          'Publication placeholder for an interactive Power BI semantic model and multi-page executive report designed for unambiguous operational oversight.',
+          'Publication placeholder for an interactive Power BI semantic model and executive dashboard designed for unambiguous operational oversight.',
+        previewSlot: {
+          slotId: 'study-03-preview',
+          src: null,
+          alt: 'Power BI dashboard screenshot for Study 03',
+          placeholderTitle: 'Project Preview',
+          placeholderSub: 'Power BI Dashboard · JPG / PNG / WebP',
+          recommendedFile: 'public/images/study-03-powerbi-dashboard.png',
+        },
+        screenshots: [
+          {
+            slotId: 'study-03-preview',
+            label: 'Exhibit I — Power BI Dashboard Overview',
+            placeholderTitle: 'Project Preview',
+            placeholderSub: 'Full-width Power BI executive dashboard screenshot',
+            src: null,
+            recommendedFile: 'public/images/study-03-powerbi-dashboard.png',
+          },
+          {
+            slotId: 'study-03-detail',
+            label: 'Exhibit II — Semantic Star Schema & Drill-Through Page',
+            placeholderTitle: 'Project Preview',
+            placeholderSub: 'Power BI model view or secondary operational page screenshot',
+            src: null,
+            recommendedFile: 'public/images/study-03-powerbi-model.png',
+          },
+        ],
         specs: {
-          documentType: 'Semantic Model & Executive Report',
+          documentType: 'Semantic Model & Power BI Dashboard',
           primaryTools: 'Power BI, Power Query, DAX',
-          datasetStatus: 'Awaiting supplied PBIX & screenshots',
-          deliverables: 'Star-schema model, DAX library, executive report pages',
+          imageSpace: 'Power BI Dashboards',
+          datasetStatus: 'Awaiting supplied PBIX & dashboard screenshots',
         },
         executiveSummary:
-          'This research brief is reserved for a Power BI reporting project. When actual project artifacts are added, this page will showcase the underlying star schema, documented DAX measures, high-resolution report plates, and executive takeaways.',
+          'This research brief is reserved for a Power BI dashboard project. When actual project artifacts are supplied, this page will display high-resolution dashboard captures, the star-schema model, documented DAX measures, and executive takeaways.',
         businessQuestions: [
           {
             label: 'Executive Visibility',
@@ -336,10 +434,91 @@ VAR TotalRevenue = SUM ( FactPerformance[Revenue] )
 VAR TotalCost    = SUM ( FactPerformance[DirectCost] )
 RETURN
     DIVIDE ( TotalRevenue - TotalCost, TotalRevenue, BLANK () )`,
-        links: [
-          { label: 'Interactive Power BI Report (Pending)', href: null },
-          { label: 'PBIX Repository (Pending)', href: null },
+      },
+      {
+        id: '04',
+        number: 'STUDY 04',
+        categoryLabel: 'Data Visualization Report',
+        status: 'Placeholder · Ready for Project Material',
+        title: 'Executive Data Visualization & Insight Report',
+        tools: ['Power BI', 'Excel', 'SQL'],
+        shortDescription:
+          'Publication placeholder for a multi-page data visualization report synthesizing trend comparisons, regional breakdowns, and clear business recommendations.',
+        previewSlot: {
+          slotId: 'study-04-preview',
+          src: null,
+          alt: 'Data visualization report screenshot for Study 04',
+          placeholderTitle: 'Project Preview',
+          placeholderSub: 'Data Visualization Report · JPG / PNG / WebP',
+          recommendedFile: 'public/images/study-04-report-cover.png',
+        },
+        screenshots: [
+          {
+            slotId: 'study-04-preview',
+            label: 'Exhibit I — Data Visualization Report Cover / Main View',
+            placeholderTitle: 'Project Preview',
+            placeholderSub: 'Primary analytical report spread or chart composition screenshot',
+            src: null,
+            recommendedFile: 'public/images/study-04-report-cover.png',
+          },
+          {
+            slotId: 'study-04-detail',
+            label: 'Exhibit II — Supporting Visual Breakdown & Commentary',
+            placeholderTitle: 'Project Preview',
+            placeholderSub: 'Secondary report page, comparative chart, or executive briefing slide',
+            src: null,
+            recommendedFile: 'public/images/study-04-report-spread.png',
+          },
         ],
+        specs: {
+          documentType: 'Executive Data Visualization Report',
+          primaryTools: 'Power BI, Microsoft Excel, SQL',
+          imageSpace: 'Data Visualization Reports',
+          datasetStatus: 'Awaiting supplied report exports & visuals',
+        },
+        executiveSummary:
+          'This research brief is reserved for a formal data visualization report. Once finalized charts and report pages are uploaded, this publication view will present the visual narrative, comparative context, and strategic business insights.',
+        businessQuestions: [
+          {
+            label: 'Narrative Clarity',
+            text: '[Reserved] Translate complex multi-variable trends into clear visual comparisons for non-technical leadership.',
+          },
+          {
+            label: 'Comparative Context',
+            text: '[Reserved] Benchmark observed figures against historical baselines, budgets, or regional medians.',
+          },
+          {
+            label: 'Executive Actionability',
+            text: '[Reserved] Pair each visual exhibit with a concise, decision-oriented takeaway.',
+          },
+        ],
+        methodology: [
+          'Reconcile all underlying totals across SQL and Excel prior to visual composition.',
+          'Select chart forms matched to each analytical comparison—variance, distribution, composition, or trend.',
+          'Eliminate chartjunk and apply consistent typographic labeling, units, and source footnotes.',
+        ],
+        findingsPlaceholder: [
+          {
+            title: 'Visual Synthesis I — Pending Supplied Report',
+            detail:
+              'Reserved for the primary directional trend highlighted in the completed visualization report.',
+          },
+          {
+            title: 'Visual Synthesis II — Pending Supplied Report',
+            detail:
+              'Reserved for secondary segment or regional variance insights surfaced in the exhibits.',
+          },
+          {
+            title: 'Management Recommendation — Pending Supplied Report',
+            detail:
+              'Reserved for prioritized next steps supported directly by the report figures.',
+          },
+        ],
+        appendixLabel: 'REPORT SPECIFICATION — TEMPLATE',
+        appendixCode: `-- Placeholder analytical verification checklist (replace with project notes)
+1. Reconcile visual totals against cleaned source ledger.
+2. Verify date granularity, currency units, and axis baselines.
+3. Export high-resolution PNG or WebP plates (16:10 or 16:9) for publication.`,
       },
     ],
   },

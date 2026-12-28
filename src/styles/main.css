@@ -1,6 +1,7 @@
 /* ==========================================================================
    EMENALO AMARACHI CYNTHIA — SWISS EDITORIAL DESIGN SYSTEM
-   Timeless, restrained, publication-grade portfolio architecture.
+   Timeless, restrained, publication-grade portfolio architecture with
+   dedicated portrait & project screenshot framing.
    ========================================================================== */
 
 :root {
@@ -87,7 +88,18 @@ svg {
   max-width: 100%;
 }
 
-/* Tabular figures everywhere data or indices appear */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -172,7 +184,7 @@ svg {
   margin-top: 0.9rem;
   font-size: 0.95rem;
   line-height: 1.7;
-  max-width: 58ch;
+  max-width: 60ch;
   color: var(--text-charcoal-muted);
 }
 
@@ -311,23 +323,22 @@ svg {
 }
 
 /* ==========================================================================
-   HERO SECTION
+   HERO SECTION — 60% EDITORIAL TYPOGRAPHY / 40% HOMEPAGE PORTRAIT
    ========================================================================== */
 .hero {
-  padding-block: clamp(3.5rem, 6.5vw, 5.75rem) clamp(4.5rem, 7.5vw, 6.75rem);
+  padding-block: clamp(3.5rem, 6vw, 5.5rem) clamp(4.5rem, 7.5vw, 6.75rem);
 }
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 5.2fr) minmax(0, 6.8fr);
-  gap: clamp(2.5rem, 5vw, 4.75rem);
-  align-items: start;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+  gap: clamp(2.5rem, 5.5vw, 5.25rem);
+  align-items: center;
 }
 
 .hero-copy {
   display: flex;
   flex-direction: column;
-  padding-top: 0.35rem;
 }
 
 .hero-folio {
@@ -351,17 +362,12 @@ svg {
 
 .hero-headline {
   font-family: var(--font-serif);
-  font-size: clamp(3.4rem, 5.9vw, 5.35rem);
+  font-size: clamp(3.5rem, 6.2vw, 5.65rem);
   font-weight: 400;
-  line-height: 0.96;
+  line-height: 0.95;
   letter-spacing: -0.025em;
   color: var(--text-charcoal);
-  margin-bottom: 2.25rem;
-}
-
-.hero-headline em {
-  font-style: italic;
-  font-weight: 400;
+  margin-bottom: 2.35rem;
 }
 
 .hero-identity {
@@ -369,11 +375,12 @@ svg {
   border-top: 1px solid var(--rule-dark);
   border-bottom: 1px solid var(--rule-dark);
   margin-bottom: 1.75rem;
+  max-width: 520px;
 }
 
 .hero-identity__name {
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -382,7 +389,7 @@ svg {
 
 .hero-identity__role {
   font-family: var(--font-serif);
-  font-size: 1.4rem;
+  font-size: 1.45rem;
   font-style: italic;
   font-weight: 400;
   line-height: 1.3;
@@ -391,10 +398,10 @@ svg {
 }
 
 .hero-identity__tools {
-  margin-top: 0.7rem;
+  margin-top: 0.75rem;
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--text-charcoal);
 }
@@ -405,11 +412,11 @@ svg {
 }
 
 .hero-intro {
-  font-size: 1.02rem;
-  line-height: 1.78;
+  font-size: 1.04rem;
+  line-height: 1.8;
   color: var(--text-charcoal-muted);
-  max-width: 44ch;
-  margin-bottom: 2.25rem;
+  max-width: 48ch;
+  margin-bottom: 2.35rem;
 }
 
 /* Text-style Editorial Link */
@@ -453,181 +460,249 @@ svg {
 }
 
 /* ==========================================================================
-   HERO ANALYTICAL REPORT PLATE
+   HOMEPAGE PORTRAIT (40% HERO RIGHT — DEEP MIDNIGHT NAVY ARCHITECTURAL MAT)
    ========================================================================== */
-.report-plate {
-  background-color: var(--bg-ivory-plate);
-  border: 1px solid var(--rule-dark-strong);
+.hero-portrait {
+  width: 100%;
 }
 
-.report-plate__top {
+.hero-portrait__mount {
+  background-color: var(--bg-navy);
+  padding: clamp(1rem, 1.8vw, 1.45rem);
+  border: 1px solid var(--bg-navy);
+}
+
+.hero-portrait__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background-color: var(--bg-navy-subtle);
+  border: 1px solid var(--rule-light);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-portrait__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.hero-portrait__placeholder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.hero-portrait__placeholder::before {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border: 1px solid var(--rule-light);
+  pointer-events: none;
+}
+
+.hero-portrait__monogram {
+  font-family: var(--font-serif);
+  font-size: clamp(2.4rem, 3.2vw, 3.1rem);
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  color: var(--text-ivory);
+}
+
+.hero-portrait__rule {
+  width: 44px;
+  height: 1px;
+  background-color: var(--accent-gold);
+  margin-block: 1.25rem;
+}
+
+.hero-portrait__label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-ivory);
+}
+
+.hero-portrait__sub {
+  margin-top: 0.45rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--text-ivory-muted);
+}
+
+.hero-portrait__caption {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-  padding: 0.9rem 1.35rem;
-  border-bottom: 1px solid var(--rule-dark);
-  background-color: var(--bg-ivory-subtle);
+  gap: 0.5rem 1rem;
+  padding-top: 0.9rem;
+  margin-top: 0.85rem;
+  border-top: 1px solid var(--rule-dark);
+  font-size: 0.72rem;
+  color: var(--text-charcoal-muted);
 }
 
-.report-plate__fig {
-  font-size: 0.68rem;
+.media-inline-action {
+  font-size: 0.66rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--text-charcoal);
-  font-variant-numeric: tabular-nums;
-}
-
-.report-plate__fig span {
-  color: var(--accent-gold);
-  margin-right: 0.45rem;
-}
-
-.plate-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-}
-
-.plate-tab {
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-charcoal-muted);
-  padding: 0.2rem 0.6rem;
-  border-bottom: 1px solid transparent;
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid var(--rule-dark-strong);
   transition: color 160ms ease, border-color 160ms ease;
 }
 
-.plate-tab:not(:last-child) {
-  border-right: 1px solid var(--rule-dark);
-}
-
-.plate-tab:hover {
-  color: var(--text-charcoal);
-}
-
-.plate-tab.is-active {
-  color: var(--text-charcoal);
-  font-weight: 600;
+.media-inline-action:hover {
+  color: var(--accent-gold);
   border-bottom-color: var(--accent-gold);
 }
 
-.report-plate__body {
-  padding: 1.5rem 1.5rem 1.25rem;
+.media-inline-action--light {
+  color: var(--text-ivory);
+  border-bottom-color: var(--rule-light-strong);
 }
 
-.report-plate__heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding-bottom: 1rem;
-  margin-bottom: 1.1rem;
-  border-bottom: 1px solid var(--rule-dark);
-}
-
-.report-plate__title {
-  font-family: var(--font-serif);
-  font-size: 1.45rem;
-  font-weight: 500;
-  line-height: 1.15;
-  color: var(--text-charcoal);
-}
-
-.report-plate__sub {
-  font-size: 0.72rem;
-  color: var(--text-charcoal-muted);
-  margin-top: 0.25rem;
-}
-
-.report-plate__unit {
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-charcoal-muted);
-  white-space: nowrap;
-}
-
-.plate-canvas {
-  width: 100%;
-  min-height: 245px;
-}
-
-/* Precision Swiss Summary Ledger inside Hero Plate */
-.plate-ledger {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 1.25rem;
-  border-top: 1px solid var(--rule-dark-strong);
-  font-size: 0.76rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.plate-ledger th {
-  text-align: left;
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-charcoal-muted);
-  padding: 0.55rem 0.5rem;
-  border-bottom: 1px solid var(--rule-dark);
-}
-
-.plate-ledger th:not(:first-child),
-.plate-ledger td:not(:first-child) {
-  text-align: right;
-}
-
-.plate-ledger td {
-  padding: 0.55rem 0.5rem;
-  border-bottom: 1px solid var(--rule-dark);
-  color: var(--text-charcoal);
-}
-
-.plate-ledger tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.plate-ledger__delta {
-  color: var(--bg-navy);
-  font-weight: 500;
-}
-
-.plate-ledger__highlight {
+.media-inline-action--light:hover {
   color: var(--accent-gold);
-  font-weight: 600;
+  border-bottom-color: var(--accent-gold);
 }
 
-.report-plate__foot {
-  display: flex;
-  justify-content: space-between;
+.media-inline-actions {
+  display: inline-flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 1.35rem;
-  border-top: 1px solid var(--rule-dark);
-  font-size: 0.68rem;
-  color: var(--text-charcoal-muted);
+  gap: 0.85rem;
 }
 
 /* ==========================================================================
-   ABOUT SECTION — EDITORIAL BIOGRAPHY
+   ABOUT SECTION — EDITORIAL TWO-COLUMN (PORTRAIT LEFT / BIOGRAPHY RIGHT)
    ========================================================================== */
 .about-grid {
   display: grid;
-  grid-template-columns: minmax(0, 7.2fr) minmax(0, 4.8fr);
-  gap: clamp(2.5rem, 5vw, 5.5rem);
+  grid-template-columns: minmax(0, 4.6fr) minmax(0, 7.4fr);
+  gap: clamp(2.5rem, 5.5vw, 5.5rem);
   align-items: start;
+}
+
+.portrait-figure {
+  width: 100%;
+  max-width: 440px;
+}
+
+.portrait-mount {
+  background-color: var(--bg-ivory-subtle);
+  padding: clamp(0.85rem, 1.4vw, 1.15rem);
+  border: 1px solid var(--rule-dark-strong);
+}
+
+.portrait-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background-color: var(--bg-ivory-plate);
+  border: 1px solid var(--rule-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.portrait-placeholder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.portrait-placeholder::before {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border: 1px solid var(--rule-dark);
+  pointer-events: none;
+}
+
+.portrait-frame__monogram {
+  font-family: var(--font-serif);
+  font-size: 2.6rem;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  color: var(--bg-navy);
+  padding-left: 0.24em;
+}
+
+.portrait-frame__rule {
+  width: 40px;
+  height: 1px;
+  background-color: var(--accent-gold);
+  margin-block: 1.15rem;
+}
+
+.portrait-frame__label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-charcoal);
+}
+
+.portrait-frame__sub {
+  margin-top: 0.4rem;
+  font-size: 0.68rem;
+  color: var(--text-charcoal-muted);
+}
+
+.portrait-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  padding-top: 0.85rem;
+  margin-top: 0.85rem;
+  border-top: 1px solid var(--rule-dark);
+  font-size: 0.72rem;
+  color: var(--text-charcoal-muted);
+}
+
+.portrait-caption__plate {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
 }
 
 .biography-lead {
   font-family: var(--font-serif);
-  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+  font-size: clamp(1.55rem, 2.3vw, 2.08rem);
   font-weight: 400;
   line-height: 1.38;
   color: var(--text-charcoal);
@@ -640,7 +715,7 @@ svg {
   font-size: 0.98rem;
   line-height: 1.82;
   color: var(--text-charcoal-muted);
-  max-width: 60ch;
+  max-width: 62ch;
 }
 
 .biography-body p + p {
@@ -655,7 +730,7 @@ svg {
   font-size: 0.8rem;
   line-height: 1.6;
   color: var(--text-charcoal-muted);
-  max-width: 60ch;
+  max-width: 62ch;
 }
 
 .biography-note strong {
@@ -671,7 +746,7 @@ svg {
 
 .bio-ledger__row {
   display: grid;
-  grid-template-columns: minmax(120px, 34%) minmax(0, 1fr);
+  grid-template-columns: minmax(120px, 32%) minmax(0, 1fr);
   gap: 1rem;
   padding-block: 0.95rem;
   border-bottom: 1px solid var(--rule-dark);
@@ -689,84 +764,6 @@ svg {
 .bio-ledger__value {
   font-size: 0.92rem;
   color: var(--text-charcoal);
-}
-
-/* Portrait Placeholder Frame */
-.portrait-figure {
-  width: 100%;
-  max-width: 410px;
-  margin-left: auto;
-}
-
-.portrait-frame {
-  position: relative;
-  aspect-ratio: 3 / 4;
-  background-color: var(--bg-ivory-subtle);
-  border: 1px solid var(--rule-dark-strong);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  overflow: hidden;
-}
-
-.portrait-frame__inner {
-  position: absolute;
-  inset: 14px;
-  border: 1px solid var(--rule-dark);
-  pointer-events: none;
-}
-
-.portrait-frame__monogram {
-  font-family: var(--font-serif);
-  font-size: 2.75rem;
-  font-weight: 400;
-  letter-spacing: 0.24em;
-  color: var(--bg-navy);
-  padding-left: 0.24em;
-}
-
-.portrait-frame__rule {
-  width: 42px;
-  height: 1px;
-  background-color: var(--accent-gold);
-  margin-block: 1.15rem;
-}
-
-.portrait-frame__label {
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text-charcoal-muted);
-  text-align: center;
-}
-
-.portrait-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.portrait-caption {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding-top: 0.85rem;
-  margin-top: 0.85rem;
-  border-top: 1px solid var(--rule-dark);
-  font-size: 0.72rem;
-  color: var(--text-charcoal-muted);
-}
-
-.portrait-caption__plate {
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent-gold);
 }
 
 /* ==========================================================================
@@ -820,19 +817,18 @@ svg {
 }
 
 .expertise-row__focus li {
-  position: relative;
   line-height: 1.5;
 }
 
 /* ==========================================================================
-   SELECTED WORK — RESEARCH PUBLICATION ARCHIVE
+   SELECTED WORK — RESEARCH PUBLICATION ARCHIVE & PROJECT IMAGE SPACES
    ========================================================================== */
 .publication-notice {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 1rem;
+  gap: 0.75rem 1.5rem;
   padding: 1rem 0;
   margin-bottom: 2.5rem;
   border-top: 1px solid var(--rule-dark);
@@ -856,7 +852,7 @@ svg {
 
 .project-entry {
   display: grid;
-  grid-template-columns: minmax(0, 6.2fr) minmax(0, 5.8fr);
+  grid-template-columns: minmax(0, 6.4fr) minmax(0, 5.6fr);
   gap: clamp(2rem, 4.5vw, 4.25rem);
   padding-block: clamp(2.75rem, 4.5vw, 4rem);
   border-bottom: 1px solid var(--rule-dark);
@@ -867,8 +863,8 @@ svg {
   padding-top: 0.75rem;
 }
 
+/* Large Editorial Project Preview Frame (16:10 archival screenshot mount) */
 .project-preview {
-  display: block;
   background-color: var(--bg-ivory-plate);
   border: 1px solid var(--rule-dark-strong);
   transition: border-color 200ms ease;
@@ -882,7 +878,8 @@ svg {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.7rem 1.1rem;
+  gap: 0.75rem;
+  padding: 0.75rem 1.15rem;
   border-bottom: 1px solid var(--rule-dark);
   background-color: var(--bg-ivory-subtle);
   font-size: 0.66rem;
@@ -897,8 +894,84 @@ svg {
   color: var(--text-charcoal);
 }
 
-.project-preview__plate {
-  padding: 1.5rem 1.35rem 1.25rem;
+.project-preview__canvas {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background-color: var(--bg-ivory-plate);
+  overflow: hidden;
+}
+
+/* Screenshots preserve original proportions cleanly with zero distortion */
+.project-preview__canvas img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: var(--bg-ivory-plate);
+}
+
+.project-placeholder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background-color: var(--bg-ivory-plate);
+}
+
+.project-placeholder::before {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border: 1px solid var(--rule-dark);
+  pointer-events: none;
+}
+
+.project-placeholder__num {
+  font-family: var(--font-serif);
+  font-size: 1.9rem;
+  font-weight: 400;
+  color: var(--bg-navy);
+  line-height: 1;
+}
+
+.project-placeholder__rule {
+  width: 36px;
+  height: 1px;
+  background-color: var(--accent-gold);
+  margin-block: 0.9rem;
+}
+
+.project-placeholder__title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-charcoal);
+}
+
+.project-placeholder__sub {
+  margin-top: 0.4rem;
+  font-size: 0.74rem;
+  color: var(--text-charcoal-muted);
+  max-width: 34ch;
+}
+
+.project-preview__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.7rem 1.15rem;
+  border-top: 1px solid var(--rule-dark);
+  font-size: 0.68rem;
+  color: var(--text-charcoal-muted);
 }
 
 .project-meta {
@@ -1139,6 +1212,12 @@ svg {
   color: var(--text-ivory-muted);
 }
 
+.footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
 .footer-top {
   font-size: 0.7rem;
   font-weight: 500;
@@ -1156,7 +1235,7 @@ svg {
 }
 
 /* ==========================================================================
-   DEDICATED PROJECT DETAIL PUBLICATION VIEW
+   DEDICATED PROJECT DETAIL PUBLICATION VIEW & SCREENSHOT EXHIBITS
    ========================================================================== */
 .study-page {
   padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(5rem, 8vw, 7rem);
@@ -1226,28 +1305,65 @@ svg {
   color: var(--text-charcoal);
 }
 
+.study-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  margin-bottom: 3.5rem;
+}
+
 .study-exhibit {
   background-color: var(--bg-ivory-plate);
   border: 1px solid var(--rule-dark-strong);
-  margin-bottom: 3.5rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .study-exhibit__head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  padding: 0.85rem 1.4rem;
+  gap: 0.5rem 1rem;
+  padding: 0.85rem 1.25rem;
   background-color: var(--bg-ivory-subtle);
   border-bottom: 1px solid var(--rule-dark);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--text-charcoal-muted);
 }
 
-.study-exhibit__body {
-  padding: clamp(1.5rem, 3vw, 2.5rem);
+.study-exhibit__head strong {
+  color: var(--text-charcoal);
+}
+
+.study-exhibit__canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background-color: var(--bg-ivory-plate);
+  overflow: hidden;
+}
+
+.study-exhibit__canvas img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: var(--bg-ivory-plate);
+}
+
+.study-exhibit__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--rule-dark);
+  font-size: 0.7rem;
+  color: var(--text-charcoal-muted);
 }
 
 .study-body-grid {
@@ -1286,10 +1402,6 @@ svg {
   line-height: 1.82;
   color: var(--text-charcoal-muted);
   max-width: 66ch;
-}
-
-.study-prose + .study-prose {
-  margin-top: 1rem;
 }
 
 .study-list {
@@ -1359,13 +1471,13 @@ svg {
 }
 
 /* ==========================================================================
-   MODAL / PRINTABLE CV PLACEHOLDER SHEET
+   MODALS — CV SHEET & EDITORIAL MEDIA MANAGER
    ========================================================================== */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background-color: rgba(23, 37, 54, 0.74);
+  background-color: rgba(23, 37, 54, 0.76);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1378,7 +1490,7 @@ svg {
 
 .sheet-dialog {
   width: 100%;
-  max-width: 680px;
+  max-width: 720px;
   max-height: 90vh;
   overflow-y: auto;
   background-color: var(--bg-ivory);
@@ -1410,7 +1522,54 @@ svg {
   border-bottom-color: var(--accent-gold);
 }
 
-/* Toast notification (minimal editorial hairline bar) */
+.media-manager-list {
+  border-top: 1px solid var(--rule-dark-strong);
+  margin-block: 1.5rem;
+}
+
+.media-manager-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 1rem 1.25rem;
+  align-items: center;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--rule-dark);
+}
+
+.media-manager-thumb {
+  width: 64px;
+  height: 48px;
+  border: 1px solid var(--rule-dark-strong);
+  background-color: var(--bg-ivory-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-charcoal-muted);
+}
+
+.media-manager-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-manager-row__title {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-charcoal);
+}
+
+.media-manager-row__meta {
+  font-size: 0.72rem;
+  color: var(--text-charcoal-muted);
+  margin-top: 0.15rem;
+}
+
+/* Editorial Toast */
 .editorial-toast {
   position: fixed;
   bottom: 1.75rem;
@@ -1440,13 +1599,14 @@ svg {
   .about-grid,
   .project-entry,
   .contact-grid,
-  .study-hero {
+  .study-hero,
+  .study-gallery {
     grid-template-columns: 1fr;
   }
 
+  .hero-portrait,
   .portrait-figure {
-    margin-left: 0;
-    max-width: 360px;
+    max-width: 440px;
   }
 
   .section-header {
@@ -1513,9 +1673,12 @@ svg {
     grid-column: 1;
   }
 
-  .report-plate__top {
-    flex-direction: column;
-    align-items: flex-start;
+  .media-manager-row {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .media-manager-row .media-inline-actions {
+    grid-column: 1 / -1;
   }
 }
 
