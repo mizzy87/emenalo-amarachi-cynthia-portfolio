@@ -144,7 +144,7 @@ function renderHeader(route) {
             <li>
               <a href="${item.href}" class="mobile-drawer__link" data-nav-target="${item.id}">
                 <span>${item.label}</span>
-                <span class="tabular" style="color: var(--accent-gold);">0${idx + 1}</span>
+                <span class="tabular" style="color: var(--bw-medium-grey);">0${idx + 1}</span>
               </a>
             </li>`
             )
@@ -200,7 +200,7 @@ function renderHeroSection() {
     : `<button type="button" class="media-inline-action" data-upload-slot="${heroSlot.slotId}">UPLOAD PHOTO</button>`;
 
   return `
-    <section class="hero section--ivory" id="home">
+    <section class="hero section--white" id="home">
       <div class="container">
         <div class="hero-grid">
           <div class="hero-copy">
@@ -226,9 +226,9 @@ function renderHeroSection() {
               ${escapeHtml(person.introduction)}
             </p>
 
-            <a href="#projects" class="editorial-link" data-nav-target="projects">
+            <a href="#projects" class="cta-button" data-nav-target="projects">
               <span>EXPLORE MY WORK</span>
-              <span class="editorial-link__arrow" aria-hidden="true">&rarr;</span>
+              <span class="cta-button__arrow" aria-hidden="true">&rarr;</span>
             </a>
           </div>
 
@@ -275,7 +275,7 @@ function renderAboutSection() {
     : `<button type="button" class="media-inline-action" data-upload-slot="${aboutSlot.slotId}">UPLOAD PHOTO</button>`;
 
   return `
-    <section class="section section--ivory section--ruled-top" id="about">
+    <section class="section section--black" id="about">
       <div class="container">
         <div class="section-header">
           <div class="folio-label">
@@ -333,7 +333,7 @@ function renderExpertiseSection() {
   const { expertise } = PORTFOLIO;
 
   return `
-    <section class="section section--navy" id="expertise">
+    <section class="section section--white" id="expertise">
       <div class="container">
         <div class="section-header">
           <div class="folio-label">
@@ -371,7 +371,7 @@ function renderSelectedWorkSection() {
   const { projects } = PORTFOLIO;
 
   return `
-    <section class="section section--ivory" id="projects">
+    <section class="section section--white section--ruled-black-top" id="projects">
       <div class="container">
         <div class="section-header">
           <div class="folio-label">
@@ -449,7 +449,9 @@ function renderSelectedWorkSection() {
                     </h3>
 
                     <div class="project-tools">
-                      ${study.tools.map((t) => escapeHtml(t)).join('<span>/</span>')}
+                      ${study.tools
+                        .map((t) => `<span class="project-tool-label">${escapeHtml(t)}</span>`)
+                        .join('')}
                     </div>
 
                     <p class="project-desc">${escapeHtml(study.shortDescription)}</p>
@@ -473,7 +475,7 @@ function renderApproachSection() {
   const { approach } = PORTFOLIO;
 
   return `
-    <section class="section section--navy" id="approach">
+    <section class="section section--offwhite section--ruled-top" id="approach">
       <div class="container">
         <div class="section-header">
           <div class="folio-label">
@@ -494,6 +496,7 @@ function renderApproachSection() {
             <article class="approach-stage">
               <div class="approach-stage__header">
                 <span class="approach-stage__num">${stage.num}</span>
+                <span class="approach-stage__connector" aria-hidden="true"></span>
                 <span class="approach-stage__phase">${escapeHtml(stage.phase)}</span>
               </div>
               <h3 class="approach-stage__title">${escapeHtml(stage.title)}</h3>
@@ -511,7 +514,7 @@ function renderContactSection() {
   const { contact } = PORTFOLIO;
 
   return `
-    <section class="section section--ivory" id="contact">
+    <section class="section section--black" id="contact">
       <div class="container">
         <div class="section-header">
           <div class="folio-label">
@@ -538,7 +541,7 @@ function renderContactSection() {
                   actionMarkup = `
                     <button
                       type="button"
-                      class="contact-row__action"
+                      class="contact-btn contact-btn--solid"
                       data-copy-email="${escapeHtml(ch.value)}"
                     >${escapeHtml(ch.actionLabel)}</button>
                   `;
@@ -546,7 +549,7 @@ function renderContactSection() {
                   actionMarkup = `
                     <button
                       type="button"
-                      class="contact-row__action"
+                      class="contact-btn"
                       id="open-cv-sheet"
                     >${escapeHtml(ch.actionLabel)}</button>
                   `;
@@ -556,7 +559,7 @@ function renderContactSection() {
                       href="${escapeHtml(ch.href)}"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="contact-row__action"
+                      class="contact-btn"
                     >${escapeHtml(ch.actionLabel)}</a>
                   `;
                 }
@@ -591,7 +594,7 @@ function renderStudyPage(studyId) {
   const nextStudy = studies[(idx + 1) % studies.length];
 
   return `
-    <main class="study-page section--ivory">
+    <main class="study-page section--white">
       <div class="container">
         <div class="study-breadcrumb">
           <a href="#projects" class="editorial-link" data-nav-target="projects">
@@ -787,11 +790,11 @@ function renderCvSheetModal() {
         <h2 id="cv-sheet-title" class="section-title" style="font-size: 2.15rem; margin-bottom: 0.35rem;">
           ${escapeHtml(person.fullName)}
         </h2>
-        <p style="font-family: var(--font-serif); font-style: italic; font-size: 1.2rem; color: var(--text-charcoal-muted); margin-bottom: 1.5rem;">
+        <p style="font-family: var(--font-serif); font-style: italic; font-size: 1.2rem; color: var(--bw-medium-grey); margin-bottom: 1.5rem;">
           ${escapeHtml(person.role)} &middot; ${escapeHtml(person.toolsLine.join(' / '))}
         </p>
 
-        <p style="font-size: 0.92rem; line-height: 1.75; color: var(--text-charcoal-muted); padding-block: 1.25rem; border-top: 1px solid var(--rule-dark); border-bottom: 1px solid var(--rule-dark); margin-bottom: 1.5rem;">
+        <p style="font-size: 0.92rem; line-height: 1.75; color: var(--bw-medium-grey); padding-block: 1.25rem; border-top: 1px solid var(--bw-light-grey); border-bottom: 1px solid var(--bw-light-grey); margin-bottom: 1.5rem;">
           ${escapeHtml(person.introduction)}
         </p>
 
@@ -800,7 +803,7 @@ function renderCvSheetModal() {
             <span class="folio-label__num">01</span>
             <span>CORE CAPABILITIES</span>
           </div>
-          <p style="font-size: 0.9rem; color: var(--text-charcoal);">
+          <p style="font-size: 0.9rem; color: var(--bw-black);">
             ${expertise.items.map((e) => escapeHtml(e.name)).join(' &middot; ')}
           </p>
         </div>
@@ -844,7 +847,7 @@ function renderMediaManagerModal() {
         <h2 id="media-manager-title" class="section-title" style="font-size: 2rem; margin-bottom: 0.6rem;">
           Portfolio Image Spaces
         </h2>
-        <p style="font-size: 0.88rem; line-height: 1.7; color: var(--text-charcoal-muted);">
+        <p style="font-size: 0.88rem; line-height: 1.7; color: var(--bw-medium-grey);">
           Upload real portraits and project screenshots (<strong>JPG, PNG, WebP</strong>) to preview them immediately in this browser while preserving natural proportions. For permanent online publishing, save your images in <code>public/images/</code> and reference them in <code>src/data/portfolio.js</code>.
         </p>
 
@@ -887,7 +890,7 @@ function renderMediaManagerModal() {
           ${
             uploadedCount > 0
               ? `<button type="button" class="sheet-dialog__close" id="clear-all-media">RESET ALL BROWSER UPLOADS</button>`
-              : `<span style="font-size: 0.74rem; color: var(--text-charcoal-muted);">Supports JPG, PNG &amp; WebP &middot; Original proportions preserved</span>`
+              : `<span style="font-size: 0.74rem; color: var(--bw-medium-grey);">Supports JPG, PNG &amp; WebP &middot; Original proportions preserved</span>`
           }
           <button type="button" class="editorial-link" id="done-media-manager">
             <span>RETURN TO PORTFOLIO</span>
