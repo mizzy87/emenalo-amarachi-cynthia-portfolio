@@ -2,7 +2,7 @@
 
 A timeless, Swiss-editorial personal portfolio website designed for **Emenalo Amarachi Cynthia**, an aspiring Data Analyst.
 
-**Live Site:** https://emenalo-amarachi-cynthia-portfolio.vercel.app
+**Live Site:** https://mizzy87.github.io/emenalo-amarachi-cynthia-portfolio/
 
 ## Design Direction
 
