@@ -13,6 +13,7 @@ let storedMedia = {};
 let failedImageUrls = new Set();
 let mobileMenuOpen = false;
 let mediaManagerOpen = false;
+let lightboxImage = null; // { src, title }
 let pendingUploadSlotId = null;
 let toastTimer = null;
 
@@ -84,6 +85,16 @@ function getAllMediaSlots() {
   return slots;
 }
 
+function syncBodyLock() {
+  const cvBackdrop = document.getElementById('cv-sheet-backdrop');
+  const cvOpen = Boolean(cvBackdrop && !cvBackdrop.hidden);
+  document.body.classList.toggle('is-menu-open', mobileMenuOpen);
+  document.body.classList.toggle(
+    'is-modal-open',
+    mediaManagerOpen || Boolean(lightboxImage) || cvOpen
+  );
+}
+
 function showToast(message) {
   const toast = document.getElementById('editorial-toast');
   if (!toast) return;
@@ -93,6 +104,46 @@ function showToast(message) {
   toastTimer = window.setTimeout(() => {
     toast.classList.remove('is-visible');
   }, 2600);
+}
+
+function downloadCvSummary() {
+  const { person, about, expertise, approach, contact } = PORTFOLIO;
+  const lines = [
+    person.fullName.toUpperCase(),
+    `${person.role} | ${person.toolsLine.join(' / ')}`,
+    '====================================================================',
+    '',
+    'PROFILE',
+    person.introduction,
+    '',
+    ...about.paragraphs,
+    '',
+    'CORE ANALYTICAL CAPABILITIES',
+    ...expertise.items.map(
+      (item) => `- ${item.name}: ${item.description}`
+    ),
+    '',
+    'ANALYTICAL PROCESS',
+    ...approach.stages.map((s) => `${s.num} ${s.title} — ${s.description}`),
+    '',
+    'CONTACT (PLACEHOLDERS)',
+    ...contact.channels
+      .filter((c) => c.type !== 'cv')
+      .map((c) => `- ${c.label}: ${c.value}`),
+    '',
+    'Note: Replace with finalized PDF CV in public/Emenalo-Amarachi-Cynthia-CV.pdf.',
+  ];
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Emenalo-Amarachi-Cynthia-CV-Summary.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('CV summary downloaded');
 }
 
 /* ==========================================================================
@@ -130,19 +181,29 @@ function renderHeader(route) {
             id="nav-toggle"
             aria-expanded="${mobileMenuOpen ? 'true' : 'false'}"
             aria-controls="mobile-drawer"
+            aria-label="${mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}"
           >
-            ${mobileMenuOpen ? 'CLOSE' : 'INDEX'}
+            <span class="nav-toggle__label">${mobileMenuOpen ? 'CLOSE' : 'MENU'}</span>
+            <span class="hamburger" aria-hidden="true">
+              <span class="hamburger__line"></span>
+              <span class="hamburger__line"></span>
+              <span class="hamburger__line"></span>
+            </span>
           </button>
         </nav>
       </div>
 
-      <div class="mobile-drawer ${mobileMenuOpen ? 'is-open' : ''}" id="mobile-drawer">
+      <div class="mobile-drawer ${mobileMenuOpen ? 'is-open' : ''}" id="mobile-drawer" aria-hidden="${!mobileMenuOpen}">
         <ul class="mobile-drawer__list">
           ${PORTFOLIO.navigation
             .map(
               (item, idx) => `
             <li>
-              <a href="${item.href}" class="mobile-drawer__link" data-nav-target="${item.id}">
+              <a
+                href="${item.href}"
+                class="mobile-drawer__link ${activeNav === item.id ? 'is-active' : ''}"
+                data-nav-target="${item.id}"
+              >
                 <span>${item.label}</span>
                 <span class="tabular" style="color: var(--bw-medium-grey);">0${idx + 1}</span>
               </a>
@@ -150,6 +211,14 @@ function renderHeader(route) {
             )
             .join('')}
         </ul>
+
+        <div class="mobile-drawer__foot">
+          <div class="mobile-drawer__role">${escapeHtml(PORTFOLIO.person.role)} &middot; ${escapeHtml(PORTFOLIO.person.toolsLine.join(' / '))}</div>
+          <div class="media-inline-actions">
+            <button type="button" class="media-inline-action" data-open-media="true">MANAGE PHOTOS</button>
+            <button type="button" class="media-inline-action" data-open-cv="true">PREVIEW CV</button>
+          </div>
+        </div>
       </div>
     </header>
   `;
@@ -163,7 +232,7 @@ function renderFooter() {
         <div class="footer-brand">${escapeHtml(PORTFOLIO.person.fullName.toUpperCase())}</div>
         <div class="footer-meta">&copy; ${year} &middot; ${escapeHtml(PORTFOLIO.person.role)} &middot; Editorial Portfolio</div>
         <div class="footer-actions">
-          <button type="button" class="footer-top" id="open-media-manager">MANAGE PHOTOS</button>
+          <button type="button" class="footer-top" id="open-media-manager" data-open-media="true">MANAGE PHOTOS</button>
           <a href="#top" class="footer-top" id="back-to-top">BACK TO TOP &uarr;</a>
         </div>
       </div>
@@ -352,8 +421,10 @@ function renderExpertiseSection() {
             .map(
               (item) => `
             <article class="expertise-row">
-              <div class="expertise-row__num">${item.num}</div>
-              <h3 class="expertise-row__name">${escapeHtml(item.name)}</h3>
+              <div class="expertise-row__head">
+                <div class="expertise-row__num">${item.num}</div>
+                <h3 class="expertise-row__name">${escapeHtml(item.name)}</h3>
+              </div>
               <p class="expertise-row__desc">${escapeHtml(item.description)}</p>
               <ul class="expertise-row__focus">
                 ${item.focus.map((point) => `<li>${escapeHtml(point)}</li>`).join('')}
@@ -410,7 +481,8 @@ function renderSelectedWorkSection() {
               const footAction = resolved.src
                 ? `
                   <span class="media-inline-actions">
-                    <button type="button" class="media-inline-action" data-upload-slot="${slot.slotId}">REPLACE IMAGE</button>
+                    <button type="button" class="media-inline-action" data-zoom-src="${escapeHtml(resolved.src)}" data-zoom-title="${escapeHtml(study.number + ' — ' + study.categoryLabel)}">ENLARGE</button>
+                    <button type="button" class="media-inline-action" data-upload-slot="${slot.slotId}">REPLACE</button>
                     ${resolved.isUploaded ? `<button type="button" class="media-inline-action" data-remove-slot="${slot.slotId}">REMOVE</button>` : ''}
                   </span>
                 `
@@ -433,7 +505,7 @@ function renderSelectedWorkSection() {
                     </a>
 
                     <div class="project-preview__foot">
-                      <span>${resolved.fileName ? escapeHtml(resolved.fileName) : 'JPG · PNG · WebP'}</span>
+                      <span class="project-preview__filename">${resolved.fileName ? escapeHtml(resolved.fileName) : 'JPG · PNG · WebP'}</span>
                       ${footAction}
                     </div>
                   </div>
@@ -551,6 +623,7 @@ function renderContactSection() {
                       type="button"
                       class="contact-btn"
                       id="open-cv-sheet"
+                      data-open-cv="true"
                     >${escapeHtml(ch.actionLabel)}</button>
                   `;
                 } else {
@@ -643,7 +716,17 @@ function renderStudyPage(studyId) {
             .map((shot, sIdx) => {
               const resolved = resolveSlotSrc(shot.slotId, shot.src);
               const exhibitContent = resolved.src
-                ? `<img src="${escapeHtml(resolved.src)}" alt="${escapeHtml(shot.label)}" data-managed-img="${shot.slotId}" />`
+                ? `
+                  <button
+                    type="button"
+                    class="study-exhibit__zoom"
+                    data-zoom-src="${escapeHtml(resolved.src)}"
+                    data-zoom-title="${escapeHtml(shot.label)}"
+                    aria-label="Inspect full-size screenshot: ${escapeHtml(shot.label)}"
+                  >
+                    <img src="${escapeHtml(resolved.src)}" alt="${escapeHtml(shot.label)}" data-managed-img="${shot.slotId}" />
+                  </button>
+                `
                 : `
                   <div class="project-placeholder">
                     <div class="project-placeholder__num tabular">0${sIdx + 1}</div>
@@ -656,6 +739,7 @@ function renderStudyPage(studyId) {
               const actions = resolved.src
                 ? `
                   <span class="media-inline-actions">
+                    <button type="button" class="media-inline-action" data-zoom-src="${escapeHtml(resolved.src)}" data-zoom-title="${escapeHtml(shot.label)}">ENLARGE</button>
                     <button type="button" class="media-inline-action" data-upload-slot="${shot.slotId}">REPLACE</button>
                     ${resolved.isUploaded ? `<button type="button" class="media-inline-action" data-remove-slot="${shot.slotId}">REMOVE</button>` : ''}
                   </span>
@@ -672,7 +756,7 @@ function renderStudyPage(studyId) {
                     ${exhibitContent}
                   </div>
                   <figcaption class="study-exhibit__foot">
-                    <span>${resolved.fileName ? escapeHtml(resolved.fileName) : escapeHtml(shot.recommendedFile)}</span>
+                    <span class="project-preview__filename">${resolved.fileName ? escapeHtml(resolved.fileName) : escapeHtml(shot.recommendedFile)}</span>
                     ${actions}
                   </figcaption>
                 </figure>
@@ -770,7 +854,7 @@ function renderStudyPage(studyId) {
 }
 
 /* ==========================================================================
-   MODALS — CV SHEET & EDITORIAL MEDIA MANAGER
+   MODALS — CV SHEET, MEDIA MANAGER & FULLSCREEN SCREENSHOT LIGHTBOX
    ========================================================================== */
 function renderCvSheetModal() {
   const { person, expertise } = PORTFOLIO;
@@ -814,13 +898,17 @@ function renderCvSheetModal() {
           <code>src/data/portfolio.js</code> to enable direct PDF download.
         </div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center;">
+        <div class="cv-actions">
+          <button type="button" class="cta-button" id="download-cv-summary">
+            <span>DOWNLOAD CV SUMMARY</span>
+            <span class="cta-button__arrow" aria-hidden="true">&darr;</span>
+          </button>
           <button type="button" class="editorial-link" id="print-cv-sheet">
-            <span>PRINT SUMMARY SHEET</span>
+            <span>PRINT / SAVE PDF</span>
             <span class="editorial-link__arrow" aria-hidden="true">&rarr;</span>
           </button>
           <button type="button" class="sheet-dialog__close" id="close-cv-sheet-secondary">
-            RETURN TO PORTFOLIO
+            RETURN
           </button>
         </div>
       </div>
@@ -901,6 +989,26 @@ function renderMediaManagerModal() {
   `;
 }
 
+function renderLightboxModal() {
+  return `
+    <div class="sheet-backdrop" id="lightbox-backdrop" ${lightboxImage ? '' : 'hidden'} role="dialog" aria-modal="true" aria-label="Full-size screenshot preview">
+      <div class="sheet-dialog sheet-dialog--lightbox">
+        <div class="sheet-dialog__top">
+          <div class="folio-label">
+            <span class="folio-label__num">EXHIBIT</span>
+            <span>/</span>
+            <span>${lightboxImage ? escapeHtml(lightboxImage.title) : ''}</span>
+          </div>
+          <button type="button" class="sheet-dialog__close" id="close-lightbox">CLOSE &times;</button>
+        </div>
+        <div class="lightbox-canvas">
+          ${lightboxImage ? `<img src="${escapeHtml(lightboxImage.src)}" alt="${escapeHtml(lightboxImage.title)}" />` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 /* ==========================================================================
    APPLICATION RENDER & EVENTS
    ========================================================================== */
@@ -937,6 +1045,7 @@ function renderApp() {
     ${renderFooter()}
     ${renderCvSheetModal()}
     ${renderMediaManagerModal()}
+    ${renderLightboxModal()}
     <input
       type="file"
       id="portfolio-file-input"
@@ -948,6 +1057,12 @@ function renderApp() {
   `;
 
   bindEvents(route);
+  syncBodyLock();
+}
+
+function getNavHeight() {
+  const header = document.querySelector('.site-header');
+  return header ? header.getBoundingClientRect().height : 70;
 }
 
 function scrollToSection(sectionId) {
@@ -957,22 +1072,37 @@ function scrollToSection(sectionId) {
   }
   const el = document.getElementById(sectionId);
   if (el) {
-    const navOffset = 76;
-    const top = el.getBoundingClientRect().top + window.scrollY - navOffset + 1;
+    const top = el.getBoundingClientRect().top + window.scrollY - getNavHeight() + 1;
     window.scrollTo({ top, behavior: 'smooth' });
   }
 }
 
-function bindEvents(route) {
-  // Mobile menu toggle
+function setMobileMenuState(open) {
+  mobileMenuOpen = open;
   const toggleBtn = document.getElementById('nav-toggle');
   const drawer = document.getElementById('mobile-drawer');
-  if (toggleBtn && drawer) {
+  if (drawer) {
+    drawer.classList.toggle('is-open', mobileMenuOpen);
+    drawer.setAttribute('aria-hidden', String(!mobileMenuOpen));
+  }
+  if (toggleBtn) {
+    toggleBtn.setAttribute('aria-expanded', String(mobileMenuOpen));
+    toggleBtn.setAttribute(
+      'aria-label',
+      mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'
+    );
+    const labelEl = toggleBtn.querySelector('.nav-toggle__label');
+    if (labelEl) labelEl.textContent = mobileMenuOpen ? 'CLOSE' : 'MENU';
+  }
+  syncBodyLock();
+}
+
+function bindEvents(route) {
+  // Mobile hamburger toggle
+  const toggleBtn = document.getElementById('nav-toggle');
+  if (toggleBtn) {
     toggleBtn.addEventListener('click', () => {
-      mobileMenuOpen = !mobileMenuOpen;
-      drawer.classList.toggle('is-open', mobileMenuOpen);
-      toggleBtn.setAttribute('aria-expanded', String(mobileMenuOpen));
-      toggleBtn.textContent = mobileMenuOpen ? 'CLOSE' : 'INDEX';
+      setMobileMenuState(!mobileMenuOpen);
     });
   }
 
@@ -980,17 +1110,12 @@ function bindEvents(route) {
   document.querySelectorAll('[data-nav-target]').forEach((link) => {
     link.addEventListener('click', (event) => {
       const target = link.getAttribute('data-nav-target');
-      mobileMenuOpen = false;
-      if (drawer) drawer.classList.remove('is-open');
-      if (toggleBtn) {
-        toggleBtn.setAttribute('aria-expanded', 'false');
-        toggleBtn.textContent = 'INDEX';
-      }
+      setMobileMenuState(false);
 
       if (route.view === 'study') {
         event.preventDefault();
         window.location.hash = `#${target}`;
-        window.setTimeout(() => scrollToSection(target), 30);
+        window.setTimeout(() => scrollToSection(target), 40);
       } else {
         event.preventDefault();
         history.replaceState(null, '', `#${target}`);
@@ -1009,7 +1134,7 @@ function bindEvents(route) {
     });
   }
 
-  // Graceful image error fallback (never leave broken image icons)
+  // Graceful image error fallback (zero broken image icons)
   document.querySelectorAll('img[data-managed-img]').forEach((img) => {
     img.addEventListener('error', () => {
       const src = img.getAttribute('src');
@@ -1061,8 +1186,32 @@ function bindEvents(route) {
     });
   });
 
-  // Media Manager modal controls
-  const openMediaBtn = document.getElementById('open-media-manager');
+  // Lightbox enlarge screenshot (ideal for reading Excel/SQL/Power BI captures on phones)
+  const lightboxBackdrop = document.getElementById('lightbox-backdrop');
+  const closeLightboxBtn = document.getElementById('close-lightbox');
+  const closeLightbox = () => {
+    lightboxImage = null;
+    if (lightboxBackdrop) lightboxBackdrop.hidden = true;
+    syncBodyLock();
+  };
+
+  document.querySelectorAll('[data-zoom-src]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      lightboxImage = {
+        src: btn.getAttribute('data-zoom-src'),
+        title: btn.getAttribute('data-zoom-title') || 'Project Screenshot',
+      };
+      renderApp();
+    });
+  });
+  if (closeLightboxBtn) closeLightboxBtn.addEventListener('click', closeLightbox);
+  if (lightboxBackdrop) {
+    lightboxBackdrop.addEventListener('click', (e) => {
+      if (e.target === lightboxBackdrop) closeLightbox();
+    });
+  }
+
+  // Media Manager modal triggers (footer + mobile drawer)
   const mediaBackdrop = document.getElementById('media-manager-backdrop');
   const closeMediaBtn = document.getElementById('close-media-manager');
   const doneMediaBtn = document.getElementById('done-media-manager');
@@ -1071,14 +1220,16 @@ function bindEvents(route) {
   const closeMediaManager = () => {
     mediaManagerOpen = false;
     if (mediaBackdrop) mediaBackdrop.hidden = true;
+    syncBodyLock();
   };
 
-  if (openMediaBtn) {
-    openMediaBtn.addEventListener('click', () => {
+  document.querySelectorAll('[data-open-media]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      mobileMenuOpen = false;
       mediaManagerOpen = true;
       renderApp();
     });
-  }
+  });
   if (closeMediaBtn) closeMediaBtn.addEventListener('click', closeMediaManager);
   if (doneMediaBtn) doneMediaBtn.addEventListener('click', closeMediaManager);
   if (mediaBackdrop) {
@@ -1108,22 +1259,27 @@ function bindEvents(route) {
     });
   });
 
-  // CV Sheet modal
+  // CV Sheet modal + Download / Print
   const cvBackdrop = document.getElementById('cv-sheet-backdrop');
-  const openCv = document.getElementById('open-cv-sheet');
   const closeCv = document.getElementById('close-cv-sheet');
   const closeCvSecondary = document.getElementById('close-cv-sheet-secondary');
   const printCv = document.getElementById('print-cv-sheet');
+  const downloadCv = document.getElementById('download-cv-summary');
 
   const closeCvModal = () => {
     if (cvBackdrop) cvBackdrop.hidden = true;
+    syncBodyLock();
   };
 
-  if (openCv && cvBackdrop) {
-    openCv.addEventListener('click', () => {
-      cvBackdrop.hidden = false;
+  document.querySelectorAll('[data-open-cv]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setMobileMenuState(false);
+      if (cvBackdrop) {
+        cvBackdrop.hidden = false;
+        syncBodyLock();
+      }
     });
-  }
+  });
   if (closeCv) closeCv.addEventListener('click', closeCvModal);
   if (closeCvSecondary) closeCvSecondary.addEventListener('click', closeCvModal);
   if (cvBackdrop) {
@@ -1134,6 +1290,9 @@ function bindEvents(route) {
   if (printCv) {
     printCv.addEventListener('click', () => window.print());
   }
+  if (downloadCv) {
+    downloadCv.addEventListener('click', downloadCvSummary);
+  }
 
   // Active nav highlighting on scroll (homepage only)
   if (route.view === 'home') {
@@ -1142,7 +1301,7 @@ function bindEvents(route) {
 }
 
 function updateActiveNavLink(activeId) {
-  document.querySelectorAll('.nav-link').forEach((el) => {
+  document.querySelectorAll('.nav-link, .mobile-drawer__link').forEach((el) => {
     el.classList.toggle('is-active', el.getAttribute('data-nav-target') === activeId);
   });
 }
@@ -1171,22 +1330,33 @@ function setupScrollSpy() {
   sections.forEach((sec) => activeObserver.observe(sec));
 }
 
+// Auto-close mobile drawer when resizing up to tablet/desktop
+window.addEventListener('resize', () => {
+  if (window.innerWidth >= 768 && mobileMenuOpen) {
+    setMobileMenuState(false);
+  }
+});
+
 // Listen to route changes
 window.addEventListener('hashchange', () => {
   const route = getCurrentRoute();
   mobileMenuOpen = false;
   mediaManagerOpen = false;
+  lightboxImage = null;
   renderApp();
   if (route.view === 'study') {
     window.scrollTo({ top: 0, behavior: 'instant' });
   } else if (route.section && route.section !== 'home') {
-    window.setTimeout(() => scrollToSection(route.section), 30);
+    window.setTimeout(() => scrollToSection(route.section), 40);
   }
 });
 
-// Escape closes active modal
+// Escape closes active drawer or modal
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if (mobileMenuOpen) {
+      setMobileMenuState(false);
+    }
     const cvBackdrop = document.getElementById('cv-sheet-backdrop');
     if (cvBackdrop && !cvBackdrop.hidden) {
       cvBackdrop.hidden = true;
@@ -1196,6 +1366,12 @@ window.addEventListener('keydown', (e) => {
       const mediaBackdrop = document.getElementById('media-manager-backdrop');
       if (mediaBackdrop) mediaBackdrop.hidden = true;
     }
+    if (lightboxImage) {
+      lightboxImage = null;
+      const lightboxBackdrop = document.getElementById('lightbox-backdrop');
+      if (lightboxBackdrop) lightboxBackdrop.hidden = true;
+    }
+    syncBodyLock();
   }
 });
 

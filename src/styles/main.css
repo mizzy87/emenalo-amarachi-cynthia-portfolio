@@ -1,7 +1,14 @@
 /* ==========================================================================
-   EMENALO AMARACHI CYNTHIA — BLACK & WHITE EDITORIAL DESIGN SYSTEM
-   Timeless, minimal, high-contrast monochrome publication identity.
-   Strict Palette:
+   EMENALO AMARACHI CYNTHIA — BLACK & WHITE RESPONSIVE EDITORIAL SYSTEM
+   Purpose-built across 6 responsive breakpoints:
+     - Small phones   : 320px – 375px
+     - Standard phones: 376px – 480px
+     - Large phones   : 481px – 767px
+     - Tablets        : 768px – 1023px
+     - Laptops        : 1024px – 1439px
+     - Large desktops : 1440px and above
+
+   Strict Monochrome Palette:
      Pure Black   : #000000
      Soft Black   : #171717
      White        : #FFFFFF
@@ -31,14 +38,14 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Layout Rhythm */
-  --container-max: 1280px;
-  --gutter: clamp(1.5rem, 4vw, 3.5rem);
-  --section-pad: clamp(5rem, 8.5vw, 8.25rem);
+  /* Responsive Layout Rhythm (Desktop Default: Laptops 1024px–1439px) */
+  --container-max: 1240px;
+  --gutter: 2.75rem;
+  --section-pad: 6.5rem;
   --nav-height: 76px;
 }
 
-/* Reset & Base */
+/* Reset & Anti-Overflow Foundation */
 *,
 *::before,
 *::after {
@@ -54,6 +61,8 @@ html {
   color: var(--bw-black);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -62,7 +71,14 @@ body {
   line-height: 1.72;
   color: var(--bw-black);
   background-color: var(--bw-white);
-  overflow-x: hidden;
+  overflow-x: clip;
+  width: 100%;
+  min-width: 320px;
+}
+
+body.is-menu-open,
+body.is-modal-open {
+  overflow: hidden;
 }
 
 ::selection {
@@ -81,12 +97,30 @@ button {
   background: none;
   border: none;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 img,
 svg {
   display: block;
   max-width: 100%;
+}
+
+/* Prevent flex/grid children from forcing horizontal overflow */
+main,
+section,
+article,
+figure,
+aside,
+div,
+dl,
+dt,
+dd {
+  min-width: 0;
+}
+
+section[id] {
+  scroll-margin-top: var(--nav-height);
 }
 
 .sr-only {
@@ -103,6 +137,20 @@ svg {
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Focus visibility for keyboard & accessibility */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--bw-black);
+  outline-offset: 3px;
+}
+
+.section--black a:focus-visible,
+.section--black button:focus-visible,
+.site-footer a:focus-visible,
+.site-footer button:focus-visible {
+  outline-color: var(--bw-white);
 }
 
 /* Container & Section Themes */
@@ -151,8 +199,8 @@ svg {
   grid-template-columns: minmax(0, 3.5fr) minmax(0, 8.5fr);
   gap: 1.5rem 3rem;
   align-items: end;
-  padding-bottom: 2.5rem;
-  margin-bottom: clamp(2.5rem, 4.5vw, 4rem);
+  padding-bottom: 2.35rem;
+  margin-bottom: 3.5rem;
   border-bottom: 1px solid var(--rule-black);
 }
 
@@ -188,7 +236,7 @@ svg {
 
 .section-title {
   font-family: var(--font-serif);
-  font-size: clamp(2.2rem, 3.6vw, 3.25rem);
+  font-size: 3rem;
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.015em;
@@ -201,7 +249,7 @@ svg {
 
 .section-subtitle {
   margin-top: 0.9rem;
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   line-height: 1.72;
   max-width: 60ch;
   color: var(--bw-medium-grey);
@@ -212,12 +260,12 @@ svg {
 }
 
 /* ==========================================================================
-   1. NAVIGATION — WHITE BACKGROUND, BLACK TEXT, THIN BLACK DIVIDER
+   1. NAVIGATION — DESKTOP HORIZONTAL / MOBILE HAMBURGER DRAWER
    ========================================================================== */
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 120;
   background-color: var(--bw-white);
   border-bottom: 1px solid var(--bw-black);
 }
@@ -227,7 +275,7 @@ svg {
   align-items: center;
   justify-content: space-between;
   min-height: var(--nav-height);
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
 .brand-mark {
@@ -237,7 +285,7 @@ svg {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--bw-black);
-  white-space: nowrap;
+  line-height: 1.3;
   transition: opacity 180ms ease;
 }
 
@@ -250,6 +298,7 @@ svg {
   align-items: center;
   list-style: none;
   gap: 0;
+  flex-shrink: 0;
 }
 
 .nav-links__item {
@@ -272,7 +321,8 @@ svg {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--bw-soft-black);
-  padding-block: 0.35rem;
+  padding-block: 0.4rem;
+  white-space: nowrap;
   transition: color 180ms ease;
 }
 
@@ -299,25 +349,74 @@ svg {
   transform: scaleX(1);
 }
 
+/* Architectural Hamburger Button (Hidden on Tablet/Desktop, Visible ≤767px) */
 .nav-toggle {
   display: none;
-  font-size: 0.72rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  flex-shrink: 0;
+  color: var(--bw-black);
+}
+
+.nav-toggle__label {
+  font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--bw-black);
-  padding: 0.45rem 0;
-  border-bottom: 1px solid var(--bw-black);
 }
 
+.hamburger {
+  position: relative;
+  width: 22px;
+  height: 14px;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hamburger__line {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--bw-black);
+  transition: transform 200ms ease, opacity 160ms ease;
+  transform-origin: center;
+}
+
+.nav-toggle[aria-expanded='true'] .hamburger__line:nth-child(1) {
+  transform: translateY(6.25px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded='true'] .hamburger__line:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded='true'] .hamburger__line:nth-child(3) {
+  transform: translateY(-6.25px) rotate(-45deg);
+}
+
+/* Full-screen Mobile Drawer Overlay */
 .mobile-drawer {
   display: none;
-  border-top: 1px solid var(--bw-light-grey);
+  position: fixed;
+  top: var(--nav-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 115;
   background-color: var(--bw-white);
+  overflow-y: auto;
+  border-top: 1px solid var(--bw-light-grey);
 }
 
 .mobile-drawer.is-open {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .mobile-drawer__list {
@@ -328,32 +427,54 @@ svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.05rem var(--gutter);
+  min-height: 58px;
+  padding: 1rem var(--gutter);
   border-bottom: 1px solid var(--bw-light-grey);
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--bw-black);
 }
 
+.mobile-drawer__link.is-active {
+  background-color: var(--bw-off-white);
+  font-weight: 600;
+}
+
 .mobile-drawer__link:hover {
   background-color: var(--bw-off-white);
 }
 
+.mobile-drawer__foot {
+  padding: 1.5rem var(--gutter) 2rem;
+  border-top: 1px solid var(--bw-black);
+  background-color: var(--bw-off-white);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.mobile-drawer__role {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--bw-soft-black);
+}
+
 /* ==========================================================================
-   2. HOMEPAGE / HERO — WHITE CANVAS, BLACK CTA BUTTON, 40% RIGHT PORTRAIT
+   2. HOMEPAGE / HERO — 60/40 DESKTOP, BALANCED TABLET, VERTICAL MOBILE
    ========================================================================== */
 .hero {
   background-color: var(--bw-white);
   color: var(--bw-black);
-  padding-block: clamp(3.5rem, 6vw, 5.5rem) clamp(4.5rem, 7.5vw, 6.75rem);
+  padding-block: 4.5rem 5.75rem;
 }
 
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
-  gap: clamp(2.5rem, 5.5vw, 5.25rem);
+  gap: 4.5rem;
   align-items: center;
 }
 
@@ -379,20 +500,21 @@ svg {
   width: 28px;
   height: 1px;
   background-color: var(--bw-black);
+  flex-shrink: 0;
 }
 
 .hero-headline {
   font-family: var(--font-serif);
-  font-size: clamp(3.5rem, 6.2vw, 5.65rem);
+  font-size: 5rem;
   font-weight: 400;
   line-height: 0.95;
   letter-spacing: -0.025em;
   color: var(--bw-black);
-  margin-bottom: 2.35rem;
+  margin-bottom: 2.25rem;
 }
 
 .hero-identity {
-  padding-block: 1.5rem;
+  padding-block: 1.45rem;
   border-top: 1px solid var(--bw-black);
   border-bottom: 1px solid var(--bw-light-grey);
   margin-bottom: 1.75rem;
@@ -437,19 +559,21 @@ svg {
   line-height: 1.8;
   color: var(--bw-medium-grey);
   max-width: 48ch;
-  margin-bottom: 2.35rem;
+  margin-bottom: 2.25rem;
 }
 
-/* Primary Hero Black Call-to-Action Button (Black fill, White text) */
+/* Primary Hero Black CTA Button (Black Fill, White Text) */
 .cta-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.85rem;
   width: fit-content;
+  min-height: 48px;
   background-color: var(--bw-black);
   color: var(--bw-white);
   border: 1px solid var(--bw-black);
-  padding: 0.95rem 1.85rem;
+  padding: 0.85rem 1.85rem;
   font-size: 0.74rem;
   font-weight: 500;
   letter-spacing: 0.18em;
@@ -477,12 +601,13 @@ svg {
   align-items: center;
   gap: 0.75rem;
   width: fit-content;
+  min-height: 44px;
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--bw-black);
-  padding-bottom: 0.45rem;
+  padding-block: 0.55rem 0.45rem;
   border-bottom: 1px solid var(--bw-black);
   transition: opacity 180ms ease;
 }
@@ -505,14 +630,14 @@ svg {
   border-bottom-color: var(--bw-white);
 }
 
-/* Homepage Portrait (40% Right — Clean Architectural Monochrome Mat) */
+/* Homepage Portrait (40% Right Desktop / Vertical Crop Mobile) */
 .hero-portrait {
   width: 100%;
 }
 
 .hero-portrait__mount {
   background-color: var(--bw-soft-black);
-  padding: clamp(1rem, 1.8vw, 1.45rem);
+  padding: 1.25rem;
   border: 1px solid var(--bw-black);
 }
 
@@ -533,14 +658,14 @@ svg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 20%;
+  object-position: 50% 18%;
 }
 
 .hero-portrait__placeholder {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 2rem;
+  padding: 1.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -558,7 +683,7 @@ svg {
 
 .hero-portrait__monogram {
   font-family: var(--font-serif);
-  font-size: clamp(2.4rem, 3.2vw, 3.1rem);
+  font-size: 2.85rem;
   font-weight: 400;
   letter-spacing: 0.24em;
   padding-left: 0.24em;
@@ -569,7 +694,7 @@ svg {
   width: 44px;
   height: 1px;
   background-color: var(--bw-white);
-  margin-block: 1.25rem;
+  margin-block: 1.15rem;
 }
 
 .hero-portrait__label {
@@ -590,23 +715,26 @@ svg {
 .hero-portrait__caption {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  padding-top: 0.9rem;
-  margin-top: 0.85rem;
+  padding-top: 0.8rem;
+  margin-top: 0.8rem;
   border-top: 1px solid var(--bw-light-grey);
   font-size: 0.72rem;
   color: var(--bw-medium-grey);
 }
 
 .media-inline-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--bw-black);
-  padding-bottom: 0.15rem;
+  padding-block: 0.35rem;
   border-bottom: 1px solid var(--bw-black);
   transition: opacity 160ms ease;
 }
@@ -622,17 +750,18 @@ svg {
 
 .media-inline-actions {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.85rem;
 }
 
 /* ==========================================================================
-   3. ABOUT ME — ALTERNATING SOLID BLACK SECTION, PORTRAIT LEFT / BIO RIGHT
+   3. ABOUT ME — ALTERNATING SOLID BLACK SECTION
    ========================================================================== */
 .about-grid {
   display: grid;
   grid-template-columns: minmax(0, 4.6fr) minmax(0, 7.4fr);
-  gap: clamp(2.5rem, 5.5vw, 5.5rem);
+  gap: 4.5rem;
   align-items: start;
 }
 
@@ -643,7 +772,7 @@ svg {
 
 .portrait-mount {
   background-color: var(--bw-soft-black);
-  padding: clamp(0.85rem, 1.4vw, 1.15rem);
+  padding: 1.05rem;
   border: 1px solid var(--rule-dark-strong);
 }
 
@@ -664,14 +793,14 @@ svg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 20%;
+  object-position: 50% 18%;
 }
 
 .portrait-placeholder {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 2rem;
+  padding: 1.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -689,7 +818,7 @@ svg {
 
 .portrait-frame__monogram {
   font-family: var(--font-serif);
-  font-size: 2.6rem;
+  font-size: 2.55rem;
   font-weight: 400;
   letter-spacing: 0.24em;
   color: var(--bw-white);
@@ -700,7 +829,7 @@ svg {
   width: 40px;
   height: 1px;
   background-color: var(--bw-white);
-  margin-block: 1.15rem;
+  margin-block: 1.1rem;
 }
 
 .portrait-frame__label {
@@ -721,10 +850,10 @@ svg {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 0.5rem 1rem;
-  padding-top: 0.85rem;
-  margin-top: 0.85rem;
+  padding-top: 0.8rem;
+  margin-top: 0.8rem;
   border-top: 1px solid var(--rule-dark-surface);
   font-size: 0.72rem;
   color: var(--bw-light-grey);
@@ -732,7 +861,7 @@ svg {
 
 .biography-lead {
   font-family: var(--font-serif);
-  font-size: clamp(1.55rem, 2.3vw, 2.08rem);
+  font-size: 2rem;
   font-weight: 400;
   line-height: 1.38;
   color: var(--bw-white);
@@ -757,10 +886,11 @@ svg {
   padding: 0.95rem 1.15rem;
   border-left: 2px solid var(--bw-white);
   background-color: var(--bw-soft-black);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   line-height: 1.65;
   color: var(--bw-light-grey);
   max-width: 62ch;
+  overflow-wrap: break-word;
 }
 
 .biography-note strong {
@@ -769,7 +899,6 @@ svg {
   letter-spacing: 0.04em;
 }
 
-/* Light-surface biography note (used inside white modals) */
 .sheet-dialog .biography-note {
   border-left-color: var(--bw-black);
   background-color: var(--bw-off-white);
@@ -788,7 +917,7 @@ svg {
 .bio-ledger__row {
   display: grid;
   grid-template-columns: minmax(120px, 32%) minmax(0, 1fr);
-  gap: 1rem;
+  gap: 0.75rem 1.25rem;
   padding-block: 0.95rem;
   border-bottom: 1px solid var(--rule-dark-surface);
   align-items: baseline;
@@ -808,7 +937,7 @@ svg {
 }
 
 /* ==========================================================================
-   4. SKILLS / EXPERTISE — MINIMAL BLACK TYPOGRAPHY ON WHITE, THIN DIVIDERS
+   4. SKILLS / EXPERTISE — MINIMAL BLACK TYPOGRAPHY ON WHITE
    ========================================================================== */
 .expertise-list {
   border-top: 1px solid var(--bw-black);
@@ -816,11 +945,15 @@ svg {
 
 .expertise-row {
   display: grid;
-  grid-template-columns: 72px minmax(180px, 3.2fr) minmax(0, 5.2fr) minmax(180px, 3.2fr);
+  grid-template-columns: 72px minmax(170px, 3.1fr) minmax(0, 5.2fr) minmax(180px, 3.3fr);
   gap: 1.25rem 2.25rem;
-  padding-block: clamp(1.85rem, 3vw, 2.5rem);
+  padding-block: 2.25rem;
   border-bottom: 1px solid var(--bw-light-grey);
   align-items: baseline;
+}
+
+.expertise-row__head {
+  display: contents;
 }
 
 .expertise-row__num {
@@ -834,7 +967,7 @@ svg {
 
 .expertise-row__name {
   font-family: var(--font-serif);
-  font-size: clamp(1.75rem, 2.6vw, 2.35rem);
+  font-size: 2.25rem;
   font-weight: 400;
   line-height: 1.1;
   color: var(--bw-black);
@@ -862,14 +995,14 @@ svg {
 }
 
 /* ==========================================================================
-   5. PROJECTS — WHITE BACKGROUND, LARGE PREVIEWS, ORIGINAL SCREENSHOT COLOURS
+   5. PROJECTS — WHITE CANVAS, LARGE PREVIEWS, ORIGINAL SCREENSHOT COLOURS
    ========================================================================== */
 .publication-notice {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.75rem 1.5rem;
+  gap: 0.5rem 1.5rem;
   padding: 1rem 0;
   margin-bottom: 2.5rem;
   border-top: 1px solid var(--bw-light-grey);
@@ -894,8 +1027,8 @@ svg {
 .project-entry {
   display: grid;
   grid-template-columns: minmax(0, 6.4fr) minmax(0, 5.6fr);
-  gap: clamp(2rem, 4.5vw, 4.25rem);
-  padding-block: clamp(2.75rem, 4.5vw, 4rem);
+  gap: 3.75rem;
+  padding-block: 3.5rem;
   border-bottom: 1px solid var(--bw-light-grey);
   align-items: center;
 }
@@ -907,20 +1040,20 @@ svg {
 .project-preview {
   background-color: var(--bw-off-white);
   border: 1px solid var(--bw-black);
-  transition: border-color 200ms ease;
 }
 
 .project-preview__bar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1.15rem;
+  gap: 0.35rem 0.75rem;
+  padding: 0.7rem 1.1rem;
   border-bottom: 1px solid var(--bw-light-grey);
   background-color: var(--bw-white);
   font-size: 0.66rem;
   font-weight: 600;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--bw-medium-grey);
   font-variant-numeric: tabular-nums;
@@ -939,7 +1072,7 @@ svg {
   overflow: hidden;
 }
 
-/* Preserve authentic Excel, SQL, and Power BI screenshot colors & proportions */
+/* Preserve original colors and aspect ratio of Excel, SQL, Power BI screenshots */
 .project-preview__canvas img {
   width: 100%;
   height: 100%;
@@ -951,7 +1084,7 @@ svg {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 2rem;
+  padding: 1.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -963,24 +1096,24 @@ svg {
 .project-placeholder::before {
   content: '';
   position: absolute;
-  inset: 14px;
+  inset: 12px;
   border: 1px solid var(--bw-light-grey);
   pointer-events: none;
 }
 
 .project-placeholder__num {
   font-family: var(--font-serif);
-  font-size: 1.9rem;
+  font-size: 1.85rem;
   font-weight: 400;
   color: var(--bw-black);
   line-height: 1;
 }
 
 .project-placeholder__rule {
-  width: 36px;
+  width: 34px;
   height: 1px;
   background-color: var(--bw-black);
-  margin-block: 0.9rem;
+  margin-block: 0.8rem;
 }
 
 .project-placeholder__title {
@@ -992,7 +1125,7 @@ svg {
 }
 
 .project-placeholder__sub {
-  margin-top: 0.4rem;
+  margin-top: 0.35rem;
   font-size: 0.74rem;
   color: var(--bw-medium-grey);
   max-width: 34ch;
@@ -1003,19 +1136,24 @@ svg {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.5rem 1rem;
-  padding: 0.7rem 1.15rem;
+  gap: 0.45rem 1rem;
+  padding: 0.65rem 1.1rem;
   background-color: var(--bw-white);
   border-top: 1px solid var(--bw-light-grey);
   font-size: 0.68rem;
   color: var(--bw-medium-grey);
 }
 
+.project-preview__filename {
+  overflow-wrap: anywhere;
+}
+
 .project-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   padding-bottom: 1rem;
   margin-bottom: 1.25rem;
   border-bottom: 1px solid var(--bw-light-grey);
@@ -1025,7 +1163,7 @@ svg {
   display: inline-block;
   background-color: var(--bw-black);
   color: var(--bw-white);
-  padding: 0.22rem 0.65rem;
+  padding: 0.24rem 0.65rem;
   font-size: 0.66rem;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -1043,7 +1181,7 @@ svg {
 
 .project-title {
   font-family: var(--font-serif);
-  font-size: clamp(1.85rem, 2.8vw, 2.55rem);
+  font-size: 2.35rem;
   font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.015em;
@@ -1063,7 +1201,7 @@ svg {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   margin-bottom: 1.35rem;
 }
 
@@ -1083,7 +1221,7 @@ svg {
   font-size: 0.95rem;
   line-height: 1.78;
   color: var(--bw-medium-grey);
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.6rem;
   max-width: 52ch;
 }
 
@@ -1099,7 +1237,7 @@ svg {
 }
 
 .approach-stage {
-  padding: clamp(1.85rem, 3vw, 2.65rem);
+  padding: 2.35rem;
   border-right: 1px solid var(--bw-light-grey);
   border-bottom: 1px solid var(--bw-light-grey);
   display: flex;
@@ -1155,18 +1293,18 @@ svg {
 }
 
 /* ==========================================================================
-   7. CONTACT — SOLID BLACK BACKGROUND, WHITE TYPOGRAPHY, WHITE/OUTLINED BUTTONS
+   7. CONTACT — SOLID BLACK BACKGROUND, WHITE TYPOGRAPHY, TAP-FRIENDLY BUTTONS
    ========================================================================== */
 .contact-grid {
   display: grid;
   grid-template-columns: minmax(0, 5.2fr) minmax(0, 6.8fr);
-  gap: clamp(2.5rem, 5vw, 5rem);
+  gap: 4.25rem;
   align-items: start;
 }
 
 .contact-statement {
   font-family: var(--font-serif);
-  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+  font-size: 2.15rem;
   font-weight: 400;
   line-height: 1.32;
   color: var(--bw-white);
@@ -1189,7 +1327,7 @@ svg {
   grid-template-columns: minmax(115px, 26%) minmax(0, 1fr) auto;
   gap: 1rem 1.5rem;
   align-items: center;
-  padding-block: 1.4rem;
+  padding-block: 1.35rem;
   border-bottom: 1px solid var(--rule-dark-surface);
 }
 
@@ -1207,7 +1345,7 @@ svg {
   font-weight: 400;
   color: var(--bw-white);
   line-height: 1.25;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .contact-row__sub {
@@ -1215,18 +1353,18 @@ svg {
   font-family: var(--font-sans);
   font-size: 0.72rem;
   color: var(--bw-medium-grey);
-  margin-top: 0.2rem;
+  margin-top: 0.25rem;
 }
 
-/* Crisp Outlined White Contact Button on Solid Black */
 .contact-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: 44px;
   border: 1px solid var(--bw-white);
   color: var(--bw-white);
   background-color: transparent;
-  padding: 0.6rem 1.15rem;
+  padding: 0.65rem 1.2rem;
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.16em;
@@ -1251,13 +1389,13 @@ svg {
 }
 
 /* ==========================================================================
-   COLOPHON / FOOTER (SOFT BLACK CONTINUATION)
+   COLOPHON / FOOTER
    ========================================================================== */
 .site-footer {
   background-color: var(--bw-soft-black);
   color: var(--bw-white);
   border-top: 1px solid var(--rule-dark-surface);
-  padding-block: 2.5rem;
+  padding-block: 2.35rem;
 }
 
 .footer-inner {
@@ -1283,17 +1421,21 @@ svg {
 
 .footer-actions {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.25rem 1.5rem;
 }
 
 .footer-top {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--bw-light-grey);
-  padding-bottom: 0.25rem;
+  padding-block: 0.35rem;
   border-bottom: 1px solid var(--rule-dark-strong);
   transition: color 160ms ease, border-color 160ms ease;
 }
@@ -1309,7 +1451,7 @@ svg {
 .study-page {
   background-color: var(--bw-white);
   color: var(--bw-black);
-  padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(5rem, 8vw, 7rem);
+  padding-block: 3.5rem 6rem;
 }
 
 .study-breadcrumb {
@@ -1317,16 +1459,16 @@ svg {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 1.5rem;
-  margin-bottom: 2.5rem;
+  gap: 0.85rem 1.5rem;
+  padding-bottom: 1.4rem;
+  margin-bottom: 2.35rem;
   border-bottom: 1px solid var(--bw-light-grey);
 }
 
 .study-hero {
   display: grid;
   grid-template-columns: minmax(0, 7.5fr) minmax(0, 4.5fr);
-  gap: clamp(2rem, 4.5vw, 4.5rem);
+  gap: 3.75rem;
   padding-bottom: 3rem;
   margin-bottom: 3rem;
   border-bottom: 1px solid var(--bw-black);
@@ -1335,9 +1477,9 @@ svg {
 
 .study-hero__title {
   font-family: var(--font-serif);
-  font-size: clamp(2.45rem, 4.4vw, 3.85rem);
+  font-size: 3.5rem;
   font-weight: 400;
-  line-height: 1.05;
+  line-height: 1.06;
   letter-spacing: -0.02em;
   color: var(--bw-black);
   margin-top: 1rem;
@@ -1357,8 +1499,8 @@ svg {
 
 .study-spec-row {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 0.75rem 1rem;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 0.65rem 1rem;
   padding-block: 0.85rem;
   border-bottom: 1px solid var(--bw-light-grey);
   font-size: 0.84rem;
@@ -1375,6 +1517,7 @@ svg {
 
 .study-spec-row dd {
   color: var(--bw-black);
+  overflow-wrap: break-word;
 }
 
 .study-gallery {
@@ -1396,13 +1539,13 @@ svg {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.5rem 1rem;
-  padding: 0.85rem 1.25rem;
+  gap: 0.4rem 1rem;
+  padding: 0.8rem 1.2rem;
   background-color: var(--bw-white);
   border-bottom: 1px solid var(--bw-light-grey);
   font-size: 0.66rem;
   font-weight: 600;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--bw-medium-grey);
 }
@@ -1419,7 +1562,6 @@ svg {
   overflow: hidden;
 }
 
-/* Preserve authentic screenshot colors & full proportions */
 .study-exhibit__canvas img {
   width: 100%;
   height: 100%;
@@ -1427,13 +1569,20 @@ svg {
   background-color: var(--bw-off-white);
 }
 
+.study-exhibit__zoom {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+
 .study-exhibit__foot {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.5rem 1rem;
-  padding: 0.75rem 1.25rem;
+  gap: 0.45rem 1rem;
+  padding: 0.7rem 1.2rem;
   background-color: var(--bw-white);
   border-top: 1px solid var(--bw-light-grey);
   font-size: 0.7rem;
@@ -1516,12 +1665,13 @@ svg {
   background-color: var(--bw-soft-black);
   color: var(--bw-white);
   border: 1px solid var(--bw-black);
-  padding: 1.4rem 1.5rem;
+  padding: 1.35rem 1.4rem;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   font-family: var(--font-mono);
   font-size: 0.8rem;
   line-height: 1.72;
-  max-width: 72ch;
+  max-width: 100%;
 }
 
 .study-code-caption {
@@ -1538,20 +1688,20 @@ svg {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem 1.5rem;
   margin-top: 3.5rem;
   padding-top: 2rem;
   border-top: 1px solid var(--bw-black);
 }
 
 /* ==========================================================================
-   MODALS — CV SHEET & EDITORIAL MEDIA MANAGER (BLACK & WHITE)
+   MODALS — CV SHEET, MEDIA MANAGER & FULLSCREEN SCREENSHOT LIGHTBOX
    ========================================================================== */
 .sheet-backdrop {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background-color: rgba(0, 0, 0, 0.76);
+  background-color: rgba(0, 0, 0, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1567,34 +1717,69 @@ svg {
   max-width: 720px;
   max-height: 90vh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background-color: var(--bw-white);
   color: var(--bw-black);
   border: 1px solid var(--bw-black);
-  padding: clamp(1.75rem, 3.5vw, 2.75rem);
+  padding: 2.25rem;
+}
+
+.sheet-dialog--lightbox {
+  max-width: 1080px;
+  padding: 1.5rem;
+}
+
+.lightbox-canvas {
+  background-color: var(--bw-off-white);
+  border: 1px solid var(--bw-light-grey);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 74vh;
+  overflow: auto;
+}
+
+.lightbox-canvas img {
+  width: auto;
+  max-width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
 }
 
 .sheet-dialog__top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 1.15rem;
-  margin-bottom: 1.75rem;
+  gap: 1rem;
+  padding-bottom: 1.1rem;
+  margin-bottom: 1.65rem;
   border-bottom: 1px solid var(--bw-black);
 }
 
 .sheet-dialog__close {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--bw-black);
-  padding-bottom: 0.2rem;
+  padding-block: 0.25rem;
   border-bottom: 1px solid var(--bw-black);
   transition: opacity 160ms ease;
+  white-space: nowrap;
 }
 
 .sheet-dialog__close:hover {
   opacity: 0.6;
+}
+
+.cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+  align-items: center;
 }
 
 .media-manager-list {
@@ -1605,7 +1790,7 @@ svg {
 .media-manager-row {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr) auto;
-  gap: 1rem 1.25rem;
+  gap: 0.9rem 1.25rem;
   align-items: center;
   padding-block: 1rem;
   border-bottom: 1px solid var(--bw-light-grey);
@@ -1642,19 +1827,21 @@ svg {
   font-size: 0.72rem;
   color: var(--bw-medium-grey);
   margin-top: 0.15rem;
+  overflow-wrap: anywhere;
 }
 
-/* Editorial Toast (Pure Black & White) */
+/* Editorial Toast */
 .editorial-toast {
   position: fixed;
-  bottom: 1.75rem;
-  right: 1.75rem;
+  bottom: 1.5rem;
+  right: 1.5rem;
   z-index: 250;
+  max-width: calc(100vw - 3rem);
   background-color: var(--bw-black);
   color: var(--bw-white);
   border: 1px solid var(--bw-white);
   padding: 0.8rem 1.25rem;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   opacity: 0;
@@ -1667,93 +1854,643 @@ svg {
 }
 
 /* ==========================================================================
-   RESPONSIVE REFINEMENT
+   BREAKPOINT 6: LARGE DESKTOP SCREENS (1440px and above)
    ========================================================================== */
-@media (max-width: 1040px) {
-  .hero-grid,
-  .about-grid,
-  .project-entry,
-  .contact-grid,
-  .study-hero,
-  .study-gallery {
-    grid-template-columns: 1fr;
+@media (min-width: 1440px) {
+  :root {
+    --container-max: 1360px;
+    --gutter: 4rem;
+    --section-pad: 8.25rem;
+    --nav-height: 84px;
   }
 
-  .hero-portrait,
-  .portrait-figure {
-    max-width: 440px;
+  .hero {
+    padding-block: 5.5rem 7rem;
   }
 
-  .section-header {
-    grid-template-columns: 1fr;
-    gap: 0.85rem;
+  .hero-grid {
+    gap: 5.5rem;
+  }
+
+  .hero-headline {
+    font-size: 5.85rem;
+  }
+
+  .section-title {
+    font-size: 3.35rem;
+  }
+
+  .about-grid {
+    gap: 5.75rem;
+  }
+
+  .project-entry {
+    gap: 4.5rem;
+    padding-block: 4.25rem;
+  }
+
+  .approach-stage {
+    padding: 2.75rem;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 5: LAPTOPS (1024px – 1439px)
+   ========================================================================== */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  :root {
+    --container-max: 1240px;
+    --gutter: 2.75rem;
+    --section-pad: 6.25rem;
+    --nav-height: 76px;
+  }
+
+  .hero-headline {
+    font-size: clamp(3.9rem, 5.2vw, 5.15rem);
   }
 
   .expertise-row {
-    grid-template-columns: 56px minmax(160px, 1fr);
-    gap: 1rem 1.5rem;
+    grid-template-columns: 56px minmax(150px, 2.8fr) minmax(0, 5fr) minmax(175px, 3.2fr);
+    gap: 1.25rem 1.75rem;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 4: TABLETS (768px – 1023px)
+   Dedicated intermediate layout — balanced columns, adapted nav & 2-col gallery
+   ========================================================================== */
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root {
+    --gutter: 2.25rem;
+    --section-pad: 5rem;
+    --nav-height: 70px;
   }
 
-  .expertise-row__desc,
-  .expertise-row__focus {
-    grid-column: 2;
+  /* Adapted Horizontal Tablet Navigation */
+  .brand-mark {
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+  }
+
+  .nav-links__item:not(:last-child)::after {
+    margin-inline: 0.65rem;
+  }
+
+  .nav-link {
+    font-size: 0.66rem;
+    letter-spacing: 0.13em;
+  }
+
+  /* Balanced Two-Column Hero on Tablet */
+  .hero {
+    padding-block: 3.5rem 4.75rem;
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 5.5fr) minmax(0, 4.5fr);
+    gap: 2.5rem;
+  }
+
+  .hero-headline {
+    font-size: clamp(3rem, 5vw, 3.9rem);
+    margin-bottom: 1.75rem;
+  }
+
+  .hero-intro {
+    font-size: 0.98rem;
+    margin-bottom: 1.85rem;
+  }
+
+  .hero-portrait__mount {
+    padding: 0.95rem;
+  }
+
+  /* Section Header Compact */
+  .section-header {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 1.25rem 2rem;
+    padding-bottom: 1.85rem;
+    margin-bottom: 2.75rem;
+  }
+
+  .section-title {
+    font-size: 2.55rem;
+  }
+
+  /* Balanced Two-Column About Spread on Tablet */
+  .about-grid {
+    grid-template-columns: minmax(0, 4.3fr) minmax(0, 5.7fr);
+    gap: 2.5rem;
+  }
+
+  .biography-lead {
+    font-size: 1.65rem;
+  }
+
+  /* 2x2 Editorial Grid for Skills on Tablet */
+  .expertise-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-left: 1px solid var(--bw-light-grey);
+  }
+
+  .expertise-row {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    padding: 1.85rem;
+    border-right: 1px solid var(--bw-light-grey);
+    align-content: start;
+  }
+
+  .expertise-row__head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .expertise-row__name {
+    font-size: 1.95rem;
   }
 
   .expertise-row__focus {
     border-left: none;
     border-top: 1px solid var(--bw-light-grey);
     padding-left: 0;
-    padding-top: 1rem;
+    padding-top: 0.9rem;
+    margin-top: 0.35rem;
   }
 
+  /* 2-Column Project Gallery on Tablet */
+  .projects-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 2rem;
+  }
+
+  .project-entry {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 0 0 2.25rem;
+    align-items: start;
+  }
+
+  .project-entry:first-child {
+    padding-top: 0;
+  }
+
+  .project-title {
+    font-size: 1.85rem;
+  }
+
+  /* 2x3 Process Grid on Tablet */
   .approach-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .study-body-grid {
+  .approach-stage {
+    padding: 1.85rem;
+  }
+
+  /* Contact Stacked Cleanly on Tablet */
+  .contact-grid {
     grid-template-columns: 1fr;
-    gap: 0.85rem;
+    gap: 2.5rem;
+  }
+
+  /* Study Detail on Tablet */
+  .study-hero {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+
+  .study-hero__title {
+    font-size: 2.85rem;
+  }
+
+  .study-gallery {
+    gap: 1.5rem;
+  }
+
+  .study-body-grid {
+    grid-template-columns: minmax(0, 3.2fr) minmax(0, 8.8fr);
+    gap: 1.5rem 2rem;
   }
 }
 
-@media (max-width: 760px) {
+/* ==========================================================================
+   MOBILE BASE (767px and below — Large, Standard & Small Phones)
+   Intentionally art-directed mobile experience, vertical flow, 44px+ targets
+   ========================================================================== */
+@media (max-width: 767px) {
+  :root {
+    --gutter: 1.5rem;
+    --section-pad: 4rem;
+    --nav-height: 66px;
+  }
+
+  /* Compact Mobile Header + Functional Hamburger */
   .nav-links {
     display: none;
   }
 
   .nav-toggle {
-    display: inline-block;
+    display: inline-flex;
   }
 
+  .brand-mark {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+  }
+
+  /* Mobile Section Header */
+  .section-header {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .section-title {
+    font-size: 2.2rem;
+    line-height: 1.1;
+  }
+
+  .section-subtitle {
+    font-size: 0.92rem;
+  }
+
+  /* Mobile Hero: Headline, Identity, Intro, Easy-Tap CTA, Portrait Below */
+  .hero {
+    padding-block: 2.5rem 3.5rem;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .hero-folio {
+    margin-bottom: 1.25rem;
+    font-size: 0.66rem;
+  }
+
+  .hero-headline {
+    font-size: 3rem;
+    line-height: 0.98;
+    margin-bottom: 1.6rem;
+  }
+
+  .hero-identity {
+    padding-block: 1.15rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .hero-identity__name {
+    font-size: 0.76rem;
+    letter-spacing: 0.15em;
+  }
+
+  .hero-identity__role {
+    font-size: 1.3rem;
+  }
+
+  .hero-intro {
+    font-size: 0.98rem;
+    line-height: 1.76;
+    margin-bottom: 1.75rem;
+  }
+
+  .hero-portrait {
+    max-width: 400px;
+    margin-inline: auto;
+  }
+
+  .hero-portrait__mount {
+    padding: 0.85rem;
+  }
+
+  .hero-portrait__frame {
+    aspect-ratio: 3 / 4;
+  }
+
+  /* Mobile About: Stacked Portrait + Biography */
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .portrait-figure {
+    max-width: 400px;
+    margin-inline: auto;
+  }
+
+  .portrait-mount {
+    padding: 0.8rem;
+  }
+
+  .biography-lead {
+    font-size: 1.55rem;
+    padding-bottom: 1.35rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .biography-body p {
+    font-size: 0.95rem;
+    line-height: 1.78;
+  }
+
+  /* Mobile Expertise: Clean Vertical Typographic Rows */
+  .expertise-row {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding-block: 1.75rem;
+  }
+
+  .expertise-row__head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+  }
+
+  .expertise-row__name {
+    font-size: 1.85rem;
+  }
+
+  .expertise-row__focus {
+    border-left: none;
+    border-top: 1px solid var(--bw-light-grey);
+    padding-left: 0;
+    padding-top: 0.85rem;
+    margin-top: 0.25rem;
+  }
+
+  /* Mobile Projects: Vertical Editorial Cards */
+  .project-entry {
+    grid-template-columns: 1fr;
+    gap: 1.65rem;
+    padding-block: 2.5rem;
+  }
+
+  .project-title {
+    font-size: 1.9rem;
+  }
+
+  .project-desc {
+    font-size: 0.94rem;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Mobile Analytical Process: Single Vertical Progression */
   .approach-grid {
     grid-template-columns: 1fr;
+  }
+
+  .approach-stage {
+    padding: 1.65rem 1.35rem;
+  }
+
+  /* Mobile Contact: Easy-to-Access Vertical Rows & Tap Targets */
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+
+  .contact-statement {
+    font-size: 1.65rem;
   }
 
   .contact-row {
     grid-template-columns: 1fr;
     gap: 0.55rem;
+    padding-block: 1.35rem;
+  }
+
+  .contact-row__value {
+    font-size: 1.25rem;
   }
 
   .contact-btn {
+    margin-top: 0.45rem;
+    min-height: 46px;
+    padding: 0.7rem 1.35rem;
     width: fit-content;
-    margin-top: 0.25rem;
   }
 
-  .expertise-row {
+  /* Mobile Footer */
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  /* Mobile Study Detail Page */
+  .study-page {
+    padding-block: 2rem 4rem;
+  }
+
+  .study-hero {
     grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-bottom: 2.25rem;
+    margin-bottom: 2.25rem;
   }
 
-  .expertise-row__desc,
-  .expertise-row__focus {
-    grid-column: 1;
+  .study-hero__title {
+    font-size: 2.25rem;
+  }
+
+  .study-gallery {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .study-body-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding-block: 2rem;
+  }
+
+  .study-section-heading {
+    font-size: 1.5rem;
+  }
+
+  .study-code-block {
+    padding: 1rem 1.1rem;
+    font-size: 0.74rem;
+  }
+
+  .study-footer-nav {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  /* Modals on Mobile */
+  .sheet-backdrop {
+    padding: 0.85rem;
+  }
+
+  .sheet-dialog {
+    padding: 1.4rem;
+    max-height: 92vh;
   }
 
   .media-manager-row {
-    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-columns: 52px minmax(0, 1fr);
   }
 
   .media-manager-row .media-inline-actions {
     grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 2: STANDARD PHONES (376px – 480px)
+   ========================================================================== */
+@media (max-width: 480px) {
+  :root {
+    --gutter: 1.25rem;
+    --section-pad: 3.5rem;
+    --nav-height: 64px;
+  }
+
+  .brand-mark {
+    font-size: 0.69rem;
+    letter-spacing: 0.12em;
+  }
+
+  .nav-toggle__label {
+    display: none;
+  }
+
+  .hero-headline {
+    font-size: 2.65rem;
+    line-height: 1;
+  }
+
+  .cta-button {
+    width: 100%;
+    min-height: 50px;
+  }
+
+  .hero-portrait,
+  .portrait-figure {
+    max-width: 100%;
+  }
+
+  .section-title {
+    font-size: 2rem;
+  }
+
+  .contact-btn {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .bio-ledger__row,
+  .study-spec-row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .editorial-toast {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    text-align: center;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 1: SMALL PHONES (320px – 375px)
+   Tight precision typography & zero horizontal scroll on 320px viewports
+   ========================================================================== */
+@media (max-width: 375px) {
+  :root {
+    --gutter: 1rem;
+    --section-pad: 3rem;
+    --nav-height: 60px;
+  }
+
+  .site-nav {
+    gap: 0.75rem;
+  }
+
+  .brand-mark {
+    font-size: 0.64rem;
+    letter-spacing: 0.09em;
+  }
+
+  .hero {
+    padding-block: 2rem 3rem;
+  }
+
+  .hero-headline {
+    font-size: 2.25rem;
+    line-height: 1.03;
+    margin-bottom: 1.35rem;
+  }
+
+  .hero-identity__name {
+    font-size: 0.72rem;
+    letter-spacing: 0.11em;
+  }
+
+  .hero-identity__role {
+    font-size: 1.2rem;
+  }
+
+  .hero-identity__tools {
+    font-size: 0.7rem;
+    letter-spacing: 0.11em;
+  }
+
+  .hero-intro {
+    font-size: 0.93rem;
+  }
+
+  .hero-portrait__mount,
+  .portrait-mount {
+    padding: 0.65rem;
+  }
+
+  .hero-portrait__monogram,
+  .portrait-frame__monogram {
+    font-size: 2.15rem;
+  }
+
+  .section-title {
+    font-size: 1.82rem;
+  }
+
+  .biography-lead {
+    font-size: 1.4rem;
+  }
+
+  .project-title {
+    font-size: 1.65rem;
+  }
+
+  .study-hero__title {
+    font-size: 1.9rem;
+  }
+
+  .study-list li {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+
+  .approach-stage {
+    padding: 1.35rem 1.1rem;
+  }
+
+  .contact-statement {
+    font-size: 1.45rem;
+  }
+
+  .contact-row__value {
+    font-size: 1.15rem;
   }
 }
 
