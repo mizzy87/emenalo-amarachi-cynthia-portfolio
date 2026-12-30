@@ -402,8 +402,8 @@ function renderAboutSection() {
     : `<button type="button" class="media-inline-action" data-upload-slot="${aboutSlot.slotId}">UPLOAD PHOTO</button>`;
 
   return `
-    <section class="section section--black" id="about">
-      ${renderBgLayer('dark')}
+    <section class="section section--light-grey section--ruled-top" id="about">
+      ${renderBgLayer('light')}
       <div class="container">
         <div class="section-header">
           <div class="folio-label">
@@ -461,7 +461,7 @@ function renderExpertiseSection() {
   const { expertise } = PORTFOLIO;
 
   return `
-    <section class="section section--white" id="expertise">
+    <section class="section section--white section--ruled-top" id="expertise">
       ${renderBgLayer('light')}
       <div class="container">
         <div class="section-header">
@@ -502,7 +502,7 @@ function renderSelectedWorkSection() {
   const { projects } = PORTFOLIO;
 
   return `
-    <section class="section section--white section--ruled-black-top" id="projects">
+    <section class="section section--light-grey section--ruled-top" id="projects">
       ${renderBgLayer('light')}
       <div class="container">
         <div class="section-header">
@@ -608,7 +608,7 @@ function renderApproachSection() {
   const { approach } = PORTFOLIO;
 
   return `
-    <section class="section section--offwhite section--ruled-top" id="approach">
+    <section class="section section--white section--ruled-top" id="approach">
       ${renderBgLayer('light')}
       <div class="container">
         <div class="section-header">
@@ -648,8 +648,8 @@ function renderContactSection() {
   const { contact } = PORTFOLIO;
 
   return `
-    <section class="section section--black" id="contact">
-      ${renderBgLayer('dark')}
+    <section class="section section--light-grey section--ruled-top" id="contact">
+      ${renderBgLayer('light')}
       <div class="container">
         <div class="section-header">
           <div class="folio-label">

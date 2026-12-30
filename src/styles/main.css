@@ -9,27 +9,31 @@
      - Large desktops : 1440px and above
 
    Strict Monochrome Palette:
+     Charcoal Ink : #292929 (All headings, titles & subheadings)
      Pure Black   : #000000
      Soft Black   : #171717
+     Body Copy    : #4A4A4A
      White        : #FFFFFF
-     Off White    : #F8F8F8
+     Off White    : #F6F6F6
      Light Grey   : #EAEAEA
-     Medium Grey  : #777777
+     Medium Grey  : #666666
    ========================================================================== */
 
 :root {
   /* Strict Monochrome Palette */
+  --bw-charcoal: #292929;
   --bw-black: #000000;
   --bw-soft-black: #171717;
+  --bw-body: #4a4a4a;
   --bw-white: #ffffff;
-  --bw-off-white: #f8f8f8;
+  --bw-off-white: #f6f6f6;
   --bw-light-grey: #eaeaea;
-  --bw-medium-grey: #777777;
+  --bw-medium-grey: #666666;
 
   /* Neutral Hairlines */
-  --rule-black: #000000;
-  --rule-light-surface: #eaeaea;
-  --rule-light-strong: #cccccc;
+  --rule-black: #292929;
+  --rule-light-surface: #e4e4e4;
+  --rule-light-strong: #c8c8c8;
   --rule-dark-surface: #2e2e2e;
   --rule-dark-strong: #555555;
 
@@ -58,7 +62,7 @@ html {
   scroll-behavior: smooth;
   font-size: 16px;
   background-color: var(--bw-white);
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
@@ -69,11 +73,20 @@ body {
   font-family: var(--font-sans);
   font-weight: 400;
   line-height: 1.72;
-  color: var(--bw-black);
+  color: var(--bw-body);
   background-color: var(--bw-white);
   overflow-x: clip;
   width: 100%;
   min-width: 320px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--bw-charcoal);
 }
 
 body.is-menu-open,
@@ -142,15 +155,8 @@ section[id] {
 /* Focus visibility for keyboard & accessibility */
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--bw-black);
+  outline: 2px solid var(--bw-charcoal);
   outline-offset: 3px;
-}
-
-.section--black a:focus-visible,
-.section--black button:focus-visible,
-.site-footer a:focus-visible,
-.site-footer button:focus-visible {
-  outline-color: var(--bw-white);
 }
 
 /* Container & Section Themes */
@@ -191,17 +197,18 @@ button:focus-visible {
 
 .section--white {
   background-color: var(--bw-white);
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
 }
 
-.section--offwhite {
+.section--offwhite,
+.section--light-grey {
   background-color: var(--bw-off-white);
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
 }
 
 .section--black {
-  background-color: var(--bw-black);
-  color: var(--bw-white);
+  background-color: var(--bw-off-white);
+  color: var(--bw-charcoal);
 }
 
 .section--ruled-top {
@@ -209,11 +216,7 @@ button:focus-visible {
 }
 
 .section--ruled-black-top {
-  border-top: 1px solid var(--rule-black);
-}
-
-.section--black.section--ruled-top {
-  border-top: 1px solid var(--rule-dark-surface);
+  border-top: 1px solid var(--rule-light-strong);
 }
 
 /* Section Header & Editorial Folio Index */
@@ -224,11 +227,7 @@ button:focus-visible {
   align-items: end;
   padding-bottom: 2.35rem;
   margin-bottom: 3.5rem;
-  border-bottom: 1px solid var(--rule-black);
-}
-
-.section--black .section-header {
-  border-bottom-color: var(--rule-dark-strong);
+  border-bottom: 1px solid var(--bw-charcoal);
 }
 
 .folio-label {
@@ -245,16 +244,8 @@ button:focus-visible {
 }
 
 .folio-label__num {
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   font-weight: 600;
-}
-
-.section--black .folio-label {
-  color: var(--bw-light-grey);
-}
-
-.section--black .folio-label__num {
-  color: var(--bw-white);
 }
 
 .section-title {
@@ -263,11 +254,7 @@ button:focus-visible {
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.015em;
-  color: var(--bw-black);
-}
-
-.section--black .section-title {
-  color: var(--bw-white);
+  color: var(--bw-charcoal);
 }
 
 .section-subtitle {
@@ -275,11 +262,7 @@ button:focus-visible {
   font-size: 0.96rem;
   line-height: 1.72;
   max-width: 60ch;
-  color: var(--bw-medium-grey);
-}
-
-.section--black .section-subtitle {
-  color: var(--bw-light-grey);
+  color: var(--bw-body);
 }
 
 /* ==========================================================================
@@ -290,7 +273,7 @@ button:focus-visible {
   top: 0;
   z-index: 120;
   background-color: var(--bw-white);
-  border-bottom: 1px solid var(--bw-black);
+  border-bottom: 1px solid var(--bw-charcoal);
 }
 
 .site-nav {
@@ -338,7 +321,7 @@ button:focus-visible {
 
 .brand-mark__name {
   display: block;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   font-weight: 600;
 }
 
@@ -566,13 +549,13 @@ button:focus-visible {
   font-weight: 400;
   line-height: 0.95;
   letter-spacing: -0.025em;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   margin-bottom: 2.25rem;
 }
 
 .hero-identity {
   padding-block: 1.45rem;
-  border-top: 1px solid var(--bw-black);
+  border-top: 1px solid var(--bw-charcoal);
   border-bottom: 1px solid var(--bw-light-grey);
   margin-bottom: 1.75rem;
   max-width: 520px;
@@ -584,7 +567,7 @@ button:focus-visible {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
 }
 
 .hero-identity__role {
@@ -593,7 +576,7 @@ button:focus-visible {
   font-style: italic;
   font-weight: 400;
   line-height: 1.3;
-  color: var(--bw-medium-grey);
+  color: var(--bw-charcoal);
   margin-top: 0.3rem;
 }
 
@@ -603,7 +586,7 @@ button:focus-visible {
   font-weight: 500;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--bw-soft-black);
+  color: var(--bw-body);
 }
 
 .hero-identity__tools span {
@@ -614,7 +597,7 @@ button:focus-visible {
 .hero-intro {
   font-size: 1.04rem;
   line-height: 1.8;
-  color: var(--bw-medium-grey);
+  color: var(--bw-body);
   max-width: 48ch;
   margin-bottom: 2.25rem;
 }
@@ -627,9 +610,9 @@ button:focus-visible {
   gap: 0.85rem;
   width: fit-content;
   min-height: 48px;
-  background-color: var(--bw-black);
+  background-color: var(--bw-charcoal);
   color: var(--bw-white);
-  border: 1px solid var(--bw-black);
+  border: 1px solid var(--bw-charcoal);
   padding: 0.85rem 1.85rem;
   font-size: 0.74rem;
   font-weight: 500;
@@ -645,7 +628,7 @@ button:focus-visible {
 
 .cta-button:hover {
   background-color: var(--bw-white);
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
 }
 
 .cta-button:hover .cta-button__arrow {
@@ -683,8 +666,8 @@ button:focus-visible {
 }
 
 .section--black .editorial-link {
-  color: var(--bw-white);
-  border-bottom-color: var(--bw-white);
+  color: var(--bw-charcoal);
+  border-bottom-color: var(--bw-charcoal);
 }
 
 /* Homepage Portrait (40% Right Desktop / Vertical Crop Mobile) */
@@ -790,9 +773,9 @@ button:focus-visible {
   font-weight: 600;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   padding-block: 0.35rem;
-  border-bottom: 1px solid var(--bw-black);
+  border-bottom: 1px solid var(--bw-charcoal);
   transition: opacity 160ms ease;
 }
 
@@ -801,8 +784,8 @@ button:focus-visible {
 }
 
 .section--black .media-inline-action {
-  color: var(--bw-white);
-  border-bottom-color: var(--bw-white);
+  color: var(--bw-charcoal);
+  border-bottom-color: var(--bw-charcoal);
 }
 
 .media-inline-actions {
@@ -813,7 +796,7 @@ button:focus-visible {
 }
 
 /* ==========================================================================
-   3. ABOUT ME — ALTERNATING SOLID BLACK SECTION
+   3. ABOUT ME — SUBTLE LIGHT-GREY SECTION VARIATION WITH CHARCOAL HEADINGS
    ========================================================================== */
 .about-grid {
   display: grid;
@@ -828,17 +811,17 @@ button:focus-visible {
 }
 
 .portrait-mount {
-  background-color: var(--bw-soft-black);
+  background-color: var(--bw-white);
   padding: 1.05rem;
-  border: 1px solid var(--rule-dark-strong);
+  border: 1px solid var(--bw-charcoal);
 }
 
 .portrait-frame {
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
-  background-color: var(--bw-black);
-  border: 1px solid var(--rule-dark-surface);
+  background-color: var(--bw-off-white);
+  border: 1px solid var(--rule-light-surface);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -869,7 +852,7 @@ button:focus-visible {
   content: '';
   position: absolute;
   inset: 14px;
-  border: 1px solid var(--rule-dark-surface);
+  border: 1px solid var(--rule-light-strong);
   pointer-events: none;
 }
 
@@ -878,14 +861,14 @@ button:focus-visible {
   font-size: 2.55rem;
   font-weight: 400;
   letter-spacing: 0.24em;
-  color: var(--bw-white);
+  color: var(--bw-charcoal);
   padding-left: 0.24em;
 }
 
 .portrait-frame__rule {
   width: 40px;
   height: 1px;
-  background-color: var(--bw-white);
+  background-color: var(--bw-charcoal);
   margin-block: 1.1rem;
 }
 
@@ -894,7 +877,7 @@ button:focus-visible {
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--bw-white);
+  color: var(--bw-charcoal);
 }
 
 .portrait-frame__sub {
@@ -911,9 +894,9 @@ button:focus-visible {
   gap: 0.5rem 1rem;
   padding-top: 0.8rem;
   margin-top: 0.8rem;
-  border-top: 1px solid var(--rule-dark-surface);
+  border-top: 1px solid var(--rule-light-strong);
   font-size: 0.72rem;
-  color: var(--bw-light-grey);
+  color: var(--bw-medium-grey);
 }
 
 .biography-lead {
@@ -921,16 +904,16 @@ button:focus-visible {
   font-size: 2rem;
   font-weight: 400;
   line-height: 1.38;
-  color: var(--bw-white);
+  color: var(--bw-charcoal);
   padding-bottom: 1.75rem;
   margin-bottom: 1.75rem;
-  border-bottom: 1px solid var(--rule-dark-surface);
+  border-bottom: 1px solid var(--rule-light-strong);
 }
 
 .biography-body p {
   font-size: 0.98rem;
   line-height: 1.85;
-  color: var(--bw-light-grey);
+  color: var(--bw-body);
   max-width: 62ch;
 }
 
@@ -941,34 +924,34 @@ button:focus-visible {
 .biography-note {
   margin-top: 1.75rem;
   padding: 0.95rem 1.15rem;
-  border-left: 2px solid var(--bw-white);
-  background-color: var(--bw-soft-black);
+  border-left: 2px solid var(--bw-charcoal);
+  background-color: var(--bw-white);
   font-size: 0.82rem;
   line-height: 1.65;
-  color: var(--bw-light-grey);
+  color: var(--bw-body);
   max-width: 62ch;
   overflow-wrap: break-word;
 }
 
 .biography-note strong {
-  color: var(--bw-white);
+  color: var(--bw-charcoal);
   font-weight: 600;
   letter-spacing: 0.04em;
 }
 
 .sheet-dialog .biography-note {
-  border-left-color: var(--bw-black);
+  border-left-color: var(--bw-charcoal);
   background-color: var(--bw-off-white);
-  color: var(--bw-medium-grey);
+  color: var(--bw-body);
 }
 
 .sheet-dialog .biography-note strong {
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
 }
 
 .bio-ledger {
   margin-top: 2.5rem;
-  border-top: 1px solid var(--rule-dark-strong);
+  border-top: 1px solid var(--bw-charcoal);
 }
 
 .bio-ledger__row {
@@ -976,7 +959,7 @@ button:focus-visible {
   grid-template-columns: minmax(120px, 32%) minmax(0, 1fr);
   gap: 0.75rem 1.25rem;
   padding-block: 0.95rem;
-  border-bottom: 1px solid var(--rule-dark-surface);
+  border-bottom: 1px solid var(--rule-light-surface);
   align-items: baseline;
 }
 
@@ -990,14 +973,14 @@ button:focus-visible {
 
 .bio-ledger__value {
   font-size: 0.92rem;
-  color: var(--bw-white);
+  color: var(--bw-charcoal);
 }
 
 /* ==========================================================================
-   4. SKILLS / EXPERTISE — MINIMAL BLACK TYPOGRAPHY ON WHITE
+   4. SKILLS / EXPERTISE — CHARCOAL HEADINGS & READABLE BODY ON WHITE
    ========================================================================== */
 .expertise-list {
-  border-top: 1px solid var(--bw-black);
+  border-top: 1px solid var(--bw-charcoal);
 }
 
 .expertise-row {
@@ -1018,7 +1001,7 @@ button:focus-visible {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.16em;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1027,13 +1010,13 @@ button:focus-visible {
   font-size: 2.25rem;
   font-weight: 400;
   line-height: 1.1;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
 }
 
 .expertise-row__desc {
   font-size: 0.94rem;
   line-height: 1.75;
-  color: var(--bw-medium-grey);
+  color: var(--bw-body);
 }
 
 .expertise-row__focus {
@@ -1042,7 +1025,7 @@ button:focus-visible {
   flex-direction: column;
   gap: 0.45rem;
   font-size: 0.78rem;
-  color: var(--bw-soft-black);
+  color: var(--bw-charcoal);
   border-left: 1px solid var(--bw-light-grey);
   padding-left: 1.35rem;
 }
@@ -1095,8 +1078,8 @@ button:focus-visible {
 }
 
 .project-preview {
-  background-color: var(--bw-off-white);
-  border: 1px solid var(--bw-black);
+  background-color: var(--bw-white);
+  border: 1px solid var(--bw-charcoal);
 }
 
 .project-preview__bar {
@@ -1117,7 +1100,7 @@ button:focus-visible {
 }
 
 .project-preview__bar strong {
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
 }
 
 .project-preview__canvas {
@@ -1125,7 +1108,7 @@ button:focus-visible {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
-  background-color: var(--bw-off-white);
+  background-color: var(--bw-white);
   overflow: hidden;
 }
 
@@ -1134,7 +1117,7 @@ button:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background-color: var(--bw-off-white);
+  background-color: var(--bw-white);
 }
 
 .project-placeholder {
@@ -1147,7 +1130,7 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   text-align: center;
-  background-color: var(--bw-off-white);
+  background-color: var(--bw-white);
 }
 
 .project-placeholder::before {
@@ -1162,14 +1145,14 @@ button:focus-visible {
   font-family: var(--font-serif);
   font-size: 1.85rem;
   font-weight: 400;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   line-height: 1;
 }
 
 .project-placeholder__rule {
   width: 34px;
   height: 1px;
-  background-color: var(--bw-black);
+  background-color: var(--bw-charcoal);
   margin-block: 0.8rem;
 }
 
@@ -1178,7 +1161,7 @@ button:focus-visible {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
 }
 
 .project-placeholder__sub {
@@ -1218,7 +1201,7 @@ button:focus-visible {
 
 .project-meta__num {
   display: inline-block;
-  background-color: var(--bw-black);
+  background-color: var(--bw-charcoal);
   color: var(--bw-white);
   padding: 0.24rem 0.65rem;
   font-size: 0.66rem;
@@ -1242,11 +1225,12 @@ button:focus-visible {
   font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.015em;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   margin-bottom: 1rem;
 }
 
 .project-title a {
+  color: var(--bw-charcoal);
   transition: opacity 180ms ease;
 }
 
@@ -1264,8 +1248,8 @@ button:focus-visible {
 
 .project-tool-label {
   display: inline-block;
-  border: 1px solid var(--bw-black);
-  color: var(--bw-black);
+  border: 1px solid var(--bw-charcoal);
+  color: var(--bw-charcoal);
   background-color: var(--bw-white);
   padding: 0.24rem 0.65rem;
   font-size: 0.66rem;
@@ -1277,18 +1261,18 @@ button:focus-visible {
 .project-desc {
   font-size: 0.95rem;
   line-height: 1.78;
-  color: var(--bw-medium-grey);
+  color: var(--bw-body);
   margin-bottom: 1.6rem;
   max-width: 52ch;
 }
 
 /* ==========================================================================
-   6. ANALYTICAL PROCESS — BLACK NUMBERED HEADINGS, THIN GREY CONNECTING LINES
+   6. ANALYTICAL PROCESS — CHARCOAL NUMBERED HEADINGS, THIN GREY LINES
    ========================================================================== */
 .approach-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--bw-black);
+  border-top: 1px solid var(--bw-charcoal);
   border-left: 1px solid var(--bw-light-grey);
   background-color: var(--bw-white);
 }
@@ -1315,7 +1299,7 @@ button:focus-visible {
   font-size: 2.05rem;
   font-weight: 500;
   line-height: 1;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1339,18 +1323,18 @@ button:focus-visible {
   font-size: 1.55rem;
   font-weight: 500;
   line-height: 1.2;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   margin-bottom: 0.85rem;
 }
 
 .approach-stage__desc {
   font-size: 0.9rem;
   line-height: 1.74;
-  color: var(--bw-medium-grey);
+  color: var(--bw-body);
 }
 
 /* ==========================================================================
-   7. CONTACT — SOLID BLACK BACKGROUND, WHITE TYPOGRAPHY, TAP-FRIENDLY BUTTONS
+   7. CONTACT — SUBTLE LIGHT-GREY SURFACE, CHARCOAL HEADINGS & CRISP BUTTONS
    ========================================================================== */
 .contact-grid {
   display: grid;
@@ -1364,19 +1348,19 @@ button:focus-visible {
   font-size: 2.15rem;
   font-weight: 400;
   line-height: 1.32;
-  color: var(--bw-white);
+  color: var(--bw-charcoal);
   margin-bottom: 1.35rem;
 }
 
 .contact-note {
   font-size: 0.94rem;
   line-height: 1.78;
-  color: var(--bw-light-grey);
+  color: var(--bw-body);
   max-width: 44ch;
 }
 
 .contact-directory {
-  border-top: 1px solid var(--bw-white);
+  border-top: 1px solid var(--bw-charcoal);
 }
 
 .contact-row {
@@ -1385,7 +1369,7 @@ button:focus-visible {
   gap: 1rem 1.5rem;
   align-items: center;
   padding-block: 1.35rem;
-  border-bottom: 1px solid var(--rule-dark-surface);
+  border-bottom: 1px solid var(--rule-light-strong);
 }
 
 .contact-row__label {
@@ -1400,7 +1384,7 @@ button:focus-visible {
   font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 400;
-  color: var(--bw-white);
+  color: var(--bw-charcoal);
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -1418,9 +1402,9 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  border: 1px solid var(--bw-white);
-  color: var(--bw-white);
-  background-color: transparent;
+  border: 1px solid var(--bw-charcoal);
+  color: var(--bw-charcoal);
+  background-color: var(--bw-white);
   padding: 0.65rem 1.2rem;
   font-size: 0.68rem;
   font-weight: 500;
@@ -1431,27 +1415,27 @@ button:focus-visible {
 }
 
 .contact-btn:hover {
-  background-color: var(--bw-white);
-  color: var(--bw-black);
+  background-color: var(--bw-charcoal);
+  color: var(--bw-white);
 }
 
 .contact-btn--solid {
-  background-color: var(--bw-white);
-  color: var(--bw-black);
+  background-color: var(--bw-charcoal);
+  color: var(--bw-white);
 }
 
 .contact-btn--solid:hover {
-  background-color: transparent;
-  color: var(--bw-white);
+  background-color: var(--bw-white);
+  color: var(--bw-charcoal);
 }
 
 /* ==========================================================================
-   COLOPHON / FOOTER
+   COLOPHON / FOOTER — WHITE EDITORIAL COLOPHON
    ========================================================================== */
 .site-footer {
-  background-color: var(--bw-soft-black);
-  color: var(--bw-white);
-  border-top: 1px solid var(--rule-dark-surface);
+  background-color: var(--bw-white);
+  color: var(--bw-charcoal);
+  border-top: 1px solid var(--bw-charcoal);
   padding-block: 2.35rem;
 }
 
@@ -1465,10 +1449,10 @@ button:focus-visible {
 
 .footer-brand {
   font-size: 0.74rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--bw-white);
+  color: var(--bw-charcoal);
 }
 
 .footer-meta {
@@ -1491,15 +1475,15 @@ button:focus-visible {
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--bw-light-grey);
+  color: var(--bw-charcoal);
   padding-block: 0.35rem;
-  border-bottom: 1px solid var(--rule-dark-strong);
-  transition: color 160ms ease, border-color 160ms ease;
+  border-bottom: 1px solid var(--rule-light-strong);
+  transition: opacity 160ms ease, border-color 160ms ease;
 }
 
 .footer-top:hover {
-  color: var(--bw-white);
-  border-bottom-color: var(--bw-white);
+  opacity: 0.65;
+  border-bottom-color: var(--bw-charcoal);
 }
 
 /* ==========================================================================
@@ -1538,7 +1522,7 @@ button:focus-visible {
   font-weight: 400;
   line-height: 1.06;
   letter-spacing: -0.02em;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   margin-top: 1rem;
   margin-bottom: 1.35rem;
 }
@@ -1546,7 +1530,7 @@ button:focus-visible {
 .study-hero__abstract {
   font-size: 1.04rem;
   line-height: 1.78;
-  color: var(--bw-medium-grey);
+  color: var(--bw-body);
   max-width: 60ch;
 }
 
@@ -1673,14 +1657,14 @@ button:focus-visible {
   font-size: 1.7rem;
   font-weight: 400;
   line-height: 1.2;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   margin-bottom: 1rem;
 }
 
 .study-prose {
   font-size: 0.96rem;
   line-height: 1.82;
-  color: var(--bw-medium-grey);
+  color: var(--bw-body);
   max-width: 66ch;
 }
 
@@ -1699,7 +1683,7 @@ button:focus-visible {
   border-bottom: 1px solid var(--bw-light-grey);
   font-size: 0.92rem;
   line-height: 1.7;
-  color: var(--bw-medium-grey);
+  color: var(--bw-body);
 }
 
 .study-list__num {
@@ -1707,13 +1691,13 @@ button:focus-visible {
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.12em;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   padding-top: 0.2rem;
   font-variant-numeric: tabular-nums;
 }
 
 .study-list strong {
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
   font-weight: 500;
 }
 
@@ -1877,7 +1861,7 @@ button:focus-visible {
 .media-manager-row__title {
   font-size: 0.86rem;
   font-weight: 500;
-  color: var(--bw-black);
+  color: var(--bw-charcoal);
 }
 
 .media-manager-row__meta {
@@ -2672,9 +2656,9 @@ button:focus-visible {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.95rem 1.15rem;
-  background-color: var(--bw-black);
-  color: var(--bw-white);
-  border-bottom: 1px solid var(--bw-black);
+  background-color: var(--bw-off-white);
+  color: var(--bw-charcoal);
+  border-bottom: 1px solid var(--bw-charcoal);
 }
 
 .assistant-header__folio {
@@ -2682,15 +2666,15 @@ button:focus-visible {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--bw-light-grey);
+  color: var(--bw-medium-grey);
 }
 
 .assistant-header__title {
   font-family: var(--font-serif);
   font-size: 1.3rem;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.15;
-  color: var(--bw-white);
+  color: var(--bw-charcoal);
   margin-top: 0.15rem;
 }
 
@@ -2706,9 +2690,9 @@ button:focus-visible {
   justify-content: center;
   min-height: 34px;
   padding: 0.25rem 0.6rem;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  color: var(--bw-white);
-  background-color: transparent;
+  border: 1px solid var(--bw-charcoal);
+  color: var(--bw-charcoal);
+  background-color: var(--bw-white);
   font-size: 0.6rem;
   font-weight: 500;
   letter-spacing: 0.15em;
@@ -2717,9 +2701,9 @@ button:focus-visible {
 }
 
 .assistant-header__btn:hover {
-  background-color: var(--bw-white);
-  color: var(--bw-black);
-  border-color: var(--bw-white);
+  background-color: var(--bw-charcoal);
+  color: var(--bw-white);
+  border-color: var(--bw-charcoal);
 }
 
 .assistant-messages {
