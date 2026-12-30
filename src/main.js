@@ -1,4 +1,5 @@
 import { PORTFOLIO } from './data/portfolio.js';
+import { InteractiveEditorialBackground } from './utils/interactiveBg.js';
 import {
   ALLOWED_EXTENSIONS,
   clearAllStoredMedia,
@@ -8,14 +9,24 @@ import {
 } from './utils/mediaStore.js';
 
 const appRoot = document.getElementById('app');
+const interactiveBg = new InteractiveEditorialBackground();
 
 let storedMedia = {};
 let failedImageUrls = new Set();
 let mobileMenuOpen = false;
 let mediaManagerOpen = false;
+let bgMotionEnabled = true;
 let lightboxImage = null; // { src, title }
 let pendingUploadSlotId = null;
 let toastTimer = null;
+
+function renderBgLayer(theme = 'light') {
+  return `
+    <div class="editorial-bg" aria-hidden="true">
+      <canvas class="editorial-bg-canvas" data-bg-theme="${theme}"></canvas>
+    </div>
+  `;
+}
 
 /* ==========================================================================
    HELPERS & IMAGE RESOLUTION (ZERO BROKEN IMAGE ICONS)
@@ -232,6 +243,9 @@ function renderFooter() {
         <div class="footer-brand">${escapeHtml(PORTFOLIO.person.fullName.toUpperCase())}</div>
         <div class="footer-meta">&copy; ${year} &middot; ${escapeHtml(PORTFOLIO.person.role)} &middot; Editorial Portfolio</div>
         <div class="footer-actions">
+          <button type="button" class="footer-top" id="toggle-bg-motion">
+            ${bgMotionEnabled ? 'INTERACTIVE GRID: ON' : 'INTERACTIVE GRID: OFF'}
+          </button>
           <button type="button" class="footer-top" id="open-media-manager" data-open-media="true">MANAGE PHOTOS</button>
           <a href="#top" class="footer-top" id="back-to-top">BACK TO TOP &uarr;</a>
         </div>
@@ -270,6 +284,7 @@ function renderHeroSection() {
 
   return `
     <section class="hero section--white" id="home">
+      ${renderBgLayer('light')}
       <div class="container">
         <div class="hero-grid">
           <div class="hero-copy">
@@ -345,6 +360,7 @@ function renderAboutSection() {
 
   return `
     <section class="section section--black" id="about">
+      ${renderBgLayer('dark')}
       <div class="container">
         <div class="section-header">
           <div class="folio-label">
@@ -403,6 +419,7 @@ function renderExpertiseSection() {
 
   return `
     <section class="section section--white" id="expertise">
+      ${renderBgLayer('light')}
       <div class="container">
         <div class="section-header">
           <div class="folio-label">
@@ -443,6 +460,7 @@ function renderSelectedWorkSection() {
 
   return `
     <section class="section section--white section--ruled-black-top" id="projects">
+      ${renderBgLayer('light')}
       <div class="container">
         <div class="section-header">
           <div class="folio-label">
@@ -548,6 +566,7 @@ function renderApproachSection() {
 
   return `
     <section class="section section--offwhite section--ruled-top" id="approach">
+      ${renderBgLayer('light')}
       <div class="container">
         <div class="section-header">
           <div class="folio-label">
@@ -587,6 +606,7 @@ function renderContactSection() {
 
   return `
     <section class="section section--black" id="contact">
+      ${renderBgLayer('dark')}
       <div class="container">
         <div class="section-header">
           <div class="folio-label">
@@ -668,6 +688,7 @@ function renderStudyPage(studyId) {
 
   return `
     <main class="study-page section--white">
+      ${renderBgLayer('light')}
       <div class="container">
         <div class="study-breadcrumb">
           <a href="#projects" class="editorial-link" data-nav-target="projects">
@@ -1058,6 +1079,8 @@ function renderApp() {
 
   bindEvents(route);
   syncBodyLock();
+  interactiveBg.setEnabled(bgMotionEnabled);
+  interactiveBg.mount(appRoot);
 }
 
 function getNavHeight() {
@@ -1124,6 +1147,23 @@ function bindEvents(route) {
       }
     });
   });
+
+  // Interactive background motion toggle
+  const toggleBgBtn = document.getElementById('toggle-bg-motion');
+  if (toggleBgBtn) {
+    toggleBgBtn.addEventListener('click', () => {
+      bgMotionEnabled = !bgMotionEnabled;
+      interactiveBg.setEnabled(bgMotionEnabled);
+      toggleBgBtn.textContent = bgMotionEnabled
+        ? 'INTERACTIVE GRID: ON'
+        : 'INTERACTIVE GRID: OFF';
+      showToast(
+        bgMotionEnabled
+          ? 'Interactive coordinate grid enabled'
+          : 'Static editorial grid enabled'
+      );
+    });
+  }
 
   // Back to top
   const backToTop = document.getElementById('back-to-top');
