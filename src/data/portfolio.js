@@ -10,6 +10,7 @@ export const PORTFOLIO = {
   person: {
     fullName: 'Emenalo Amarachi Cynthia',
     initials: 'E · A · C',
+    logo: './images/eac-logo.jpg',
     role: 'Aspiring Data Analyst',
     toolsLine: ['Excel', 'SQL', 'Power BI'],
     introduction:

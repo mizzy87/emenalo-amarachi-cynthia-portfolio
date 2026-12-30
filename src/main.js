@@ -200,8 +200,18 @@ function renderHeader(route) {
     <header class="site-header">
       <div class="container">
         <nav class="site-nav" aria-label="Primary navigation">
-          <a href="#home" class="brand-mark" data-nav-target="home">
-            ${escapeHtml(PORTFOLIO.person.fullName.toUpperCase())}
+          <a href="#home" class="brand-mark" data-nav-target="home" aria-label="${escapeHtml(PORTFOLIO.person.fullName)} — Home">
+            <img
+              src="${escapeHtml(PORTFOLIO.person.logo)}"
+              alt="${escapeHtml(PORTFOLIO.person.fullName)} Data Analyst logo"
+              class="brand-mark__logo"
+              width="58"
+              height="58"
+            />
+            <span class="brand-mark__text">
+              <span class="brand-mark__name">${escapeHtml(PORTFOLIO.person.fullName.toUpperCase())}</span>
+              <span class="brand-mark__sub">DATA ANALYST</span>
+            </span>
           </a>
 
           <ul class="nav-links">
