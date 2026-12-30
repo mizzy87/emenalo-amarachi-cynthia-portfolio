@@ -1,6 +1,10 @@
 import { PORTFOLIO } from './data/portfolio.js';
 import { InteractiveEditorialBackground } from './utils/interactiveBg.js';
 import {
+  ASSISTANT_SUGGESTIONS,
+  generateAssistantReply,
+} from './utils/portfolioAssistant.js';
+import {
   ALLOWED_EXTENSIONS,
   clearAllStoredMedia,
   loadAllStoredMedia,
@@ -11,6 +15,18 @@ import {
 const appRoot = document.getElementById('app');
 const interactiveBg = new InteractiveEditorialBackground();
 
+function ensureAssistantRoot() {
+  let root = document.getElementById('assistant-root');
+  if (!root) {
+    root = document.createElement('div');
+    root.id = 'assistant-root';
+    document.body.appendChild(root);
+  }
+  return root;
+}
+
+const assistantRoot = ensureAssistantRoot();
+
 let storedMedia = {};
 let failedImageUrls = new Set();
 let mobileMenuOpen = false;
@@ -19,6 +35,22 @@ let bgMotionEnabled = true;
 let lightboxImage = null; // { src, title }
 let pendingUploadSlotId = null;
 let toastTimer = null;
+
+function createInitialAssistantMessages() {
+  return [
+    {
+      id: 'welcome',
+      role: 'assistant',
+      answer: `Welcome. Ask me anything about ${PORTFOLIO.person.fullName}—her background, Excel / SQL / Power BI / Power Query capabilities, research briefs, six-stage process, CV, or contact channels.`,
+      followUps: ASSISTANT_SUGGESTIONS,
+    },
+  ];
+}
+
+let assistantOpen = false;
+let assistantThinking = false;
+let assistantReplyTimer = null;
+let assistantMessages = createInitialAssistantMessages();
 
 function renderBgLayer(theme = 'light') {
   return `
@@ -99,10 +131,11 @@ function getAllMediaSlots() {
 function syncBodyLock() {
   const cvBackdrop = document.getElementById('cv-sheet-backdrop');
   const cvOpen = Boolean(cvBackdrop && !cvBackdrop.hidden);
+  const mobileAssistantLock = assistantOpen && window.innerWidth < 560;
   document.body.classList.toggle('is-menu-open', mobileMenuOpen);
   document.body.classList.toggle(
     'is-modal-open',
-    mediaManagerOpen || Boolean(lightboxImage) || cvOpen
+    mediaManagerOpen || Boolean(lightboxImage) || cvOpen || mobileAssistantLock
   );
 }
 
@@ -1391,9 +1424,12 @@ window.addEventListener('hashchange', () => {
   }
 });
 
-// Escape closes active drawer or modal
+// Escape closes active drawer, assistant, or modal
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if (assistantOpen) {
+      setAssistantOpen(false);
+    }
     if (mobileMenuOpen) {
       setMobileMenuState(false);
     }
@@ -1415,10 +1451,348 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+/* ==========================================================================
+   SMALL MONOCHROME EDITORIAL AI ASSISTANT
+   ========================================================================== */
+function setAssistantOpen(open) {
+  assistantOpen = open;
+  if (assistantOpen && mobileMenuOpen) {
+    setMobileMenuState(false);
+  }
+  renderAssistantWidget();
+  syncBodyLock();
+
+  if (assistantOpen) {
+    window.requestAnimationFrame(() => {
+      scrollAssistantToBottom();
+      const input = document.getElementById('assistant-input');
+      if (input && window.innerWidth >= 768) {
+        input.focus();
+      }
+    });
+  }
+}
+
+function scrollAssistantToBottom() {
+  const stream = document.getElementById('assistant-messages');
+  if (stream) {
+    stream.scrollTop = stream.scrollHeight;
+  }
+}
+
+function submitAssistantQuery(rawText) {
+  const query = String(rawText || '').trim();
+  if (!query || assistantThinking) return;
+
+  assistantMessages.push({
+    id: `u-${Date.now()}`,
+    role: 'user',
+    text: query,
+  });
+
+  const prefersReduced =
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const pushAnswer = () => {
+    const reply = generateAssistantReply(query);
+    assistantThinking = false;
+    assistantMessages.push({
+      id: `a-${Date.now()}`,
+      role: 'assistant',
+      ...reply,
+    });
+    renderAssistantWidget();
+    window.requestAnimationFrame(scrollAssistantToBottom);
+  };
+
+  if (prefersReduced) {
+    pushAnswer();
+    return;
+  }
+
+  assistantThinking = true;
+  renderAssistantWidget();
+  window.requestAnimationFrame(scrollAssistantToBottom);
+
+  window.clearTimeout(assistantReplyTimer);
+  assistantReplyTimer = window.setTimeout(pushAnswer, 220);
+}
+
+async function handleAssistantAction(actionType, actionTarget) {
+  const isCompactViewport = window.innerWidth < 768;
+
+  if (actionType === 'nav' && actionTarget) {
+    if (isCompactViewport) setAssistantOpen(false);
+    const route = getCurrentRoute();
+    if (route.view === 'study') {
+      window.location.hash = `#${actionTarget}`;
+      window.setTimeout(() => scrollToSection(actionTarget), 50);
+    } else {
+      history.replaceState(null, '', `#${actionTarget}`);
+      scrollToSection(actionTarget);
+      updateActiveNavLink(actionTarget);
+    }
+    return;
+  }
+
+  if (actionType === 'study' && actionTarget) {
+    if (isCompactViewport) setAssistantOpen(false);
+    window.location.hash = `#/study/${actionTarget}`;
+    return;
+  }
+
+  if (actionType === 'cv') {
+    setAssistantOpen(false);
+    const cvBackdrop = document.getElementById('cv-sheet-backdrop');
+    if (cvBackdrop) {
+      cvBackdrop.hidden = false;
+      syncBodyLock();
+    }
+    return;
+  }
+
+  if (actionType === 'download-cv') {
+    downloadCvSummary();
+    return;
+  }
+
+  if (actionType === 'copy-email') {
+    const emailChannel = PORTFOLIO.contact.channels.find((c) => c.id === 'email');
+    const email = emailChannel ? emailChannel.value : '';
+    if (!email) return;
+    try {
+      await navigator.clipboard.writeText(email);
+      showToast('Email address copied to clipboard');
+    } catch {
+      window.location.href = `mailto:${email}`;
+    }
+    return;
+  }
+
+  if (actionType === 'media') {
+    setAssistantOpen(false);
+    mediaManagerOpen = true;
+    renderApp();
+    return;
+  }
+
+  if (actionType === 'toggle-bg') {
+    bgMotionEnabled = !bgMotionEnabled;
+    interactiveBg.setEnabled(bgMotionEnabled);
+    const toggleBgBtn = document.getElementById('toggle-bg-motion');
+    if (toggleBgBtn) {
+      toggleBgBtn.textContent = bgMotionEnabled
+        ? 'INTERACTIVE GRID: ON'
+        : 'INTERACTIVE GRID: OFF';
+    }
+    showToast(
+      bgMotionEnabled
+        ? 'Interactive coordinate grid enabled'
+        : 'Static editorial grid enabled'
+    );
+  }
+}
+
+function renderAssistantWidget() {
+  const lastAssistantIdx = assistantMessages.reduce(
+    (acc, msg, idx) => (msg.role === 'assistant' ? idx : acc),
+    -1
+  );
+
+  const messagesHtml = assistantMessages
+    .map((msg, idx) => {
+      if (msg.role === 'user') {
+        return `
+          <div class="assistant-msg assistant-msg--user">
+            <div class="assistant-msg__meta">YOU</div>
+            <div class="assistant-msg__bubble">${escapeHtml(msg.text)}</div>
+          </div>
+        `;
+      }
+
+      const bulletsHtml =
+        msg.bullets && msg.bullets.length
+          ? `<ul class="assistant-msg__list">${msg.bullets
+              .map((b) => `<li>${escapeHtml(b)}</li>`)
+              .join('')}</ul>`
+          : '';
+
+      const actionsHtml =
+        msg.actions && msg.actions.length
+          ? `<div class="assistant-msg__actions">${msg.actions
+              .map(
+                (a) => `
+              <button
+                type="button"
+                class="assistant-action-btn"
+                data-assistant-action="${escapeHtml(a.type)}"
+                data-assistant-target="${escapeHtml(a.target || '')}"
+              >${escapeHtml(a.label)}</button>`
+              )
+              .join('')}</div>`
+          : '';
+
+      const followUpsHtml =
+        idx === lastAssistantIdx &&
+        !assistantThinking &&
+        msg.followUps &&
+        msg.followUps.length
+          ? `<div class="assistant-prompts" aria-label="Suggested questions">${msg.followUps
+              .map(
+                (q) => `
+              <button
+                type="button"
+                class="assistant-prompt-chip"
+                data-assistant-prompt="${escapeHtml(q)}"
+              >${escapeHtml(q)}</button>`
+              )
+              .join('')}</div>`
+          : '';
+
+      return `
+        <div class="assistant-msg assistant-msg--bot">
+          <div class="assistant-msg__meta">ASSISTANT</div>
+          <div class="assistant-msg__body">
+            <p>${escapeHtml(msg.answer)}</p>
+            ${bulletsHtml}
+            ${actionsHtml}
+          </div>
+          ${followUpsHtml}
+        </div>
+      `;
+    })
+    .join('');
+
+  const thinkingHtml = assistantThinking
+    ? `
+      <div class="assistant-msg assistant-msg--bot assistant-msg--thinking">
+        <div class="assistant-msg__meta">ASSISTANT</div>
+        <div class="assistant-msg__body">
+          <p class="assistant-thinking-line">ANALYZING QUERY &middot;&middot;&middot;</p>
+        </div>
+      </div>
+    `
+    : '';
+
+  assistantRoot.innerHTML = `
+    <div class="assistant-shell ${assistantOpen ? 'is-open' : ''}">
+      <section
+        class="assistant-panel"
+        id="assistant-panel"
+        role="dialog"
+        aria-label="Portfolio AI Assistant"
+        aria-hidden="${!assistantOpen}"
+        ${assistantOpen ? '' : 'hidden'}
+      >
+        <header class="assistant-header">
+          <div>
+            <div class="assistant-header__folio">AI &middot; PORTFOLIO ASSISTANT</div>
+            <h2 class="assistant-header__title">Ask About Cynthia</h2>
+          </div>
+          <div class="assistant-header__controls">
+            <button type="button" class="assistant-header__btn" id="assistant-reset" title="Clear conversation">
+              RESET
+            </button>
+            <button type="button" class="assistant-header__btn" id="assistant-close" aria-label="Close AI assistant">
+              CLOSE &times;
+            </button>
+          </div>
+        </header>
+
+        <div class="assistant-messages" id="assistant-messages" aria-live="polite">
+          ${messagesHtml}
+          ${thinkingHtml}
+        </div>
+
+        <form class="assistant-form" id="assistant-form" autocomplete="off">
+          <label for="assistant-input" class="sr-only">Ask a question about Emenalo Amarachi Cynthia</label>
+          <input
+            type="text"
+            id="assistant-input"
+            class="assistant-input"
+            placeholder="Ask about skills, projects, CV..."
+            maxlength="240"
+            ${assistantThinking ? 'disabled' : ''}
+          />
+          <button
+            type="submit"
+            class="assistant-send"
+            aria-label="Send question"
+            ${assistantThinking ? 'disabled' : ''}
+          >
+            SEND
+          </button>
+        </form>
+      </section>
+
+      <button
+        type="button"
+        class="assistant-launcher"
+        id="assistant-launcher"
+        aria-expanded="${assistantOpen ? 'true' : 'false'}"
+        aria-controls="assistant-panel"
+        aria-label="${assistantOpen ? 'Close Portfolio AI Assistant' : 'Open Portfolio AI Assistant'}"
+      >
+        <span class="assistant-launcher__mark" aria-hidden="true">${assistantOpen ? '&times;' : '+'}</span>
+        <span class="assistant-launcher__label">${assistantOpen ? 'CLOSE' : 'AI ASSISTANT'}</span>
+      </button>
+    </div>
+  `;
+
+  // Bind assistant controls
+  const launcher = document.getElementById('assistant-launcher');
+  const closeBtn = document.getElementById('assistant-close');
+  const resetBtn = document.getElementById('assistant-reset');
+  const form = document.getElementById('assistant-form');
+  const input = document.getElementById('assistant-input');
+
+  if (launcher) {
+    launcher.addEventListener('click', () => setAssistantOpen(!assistantOpen));
+  }
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => setAssistantOpen(false));
+  }
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      window.clearTimeout(assistantReplyTimer);
+      assistantThinking = false;
+      assistantMessages = createInitialAssistantMessages();
+      renderAssistantWidget();
+      window.requestAnimationFrame(scrollAssistantToBottom);
+    });
+  }
+  if (form && input) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      submitAssistantQuery(val);
+    });
+  }
+
+  assistantRoot.querySelectorAll('[data-assistant-prompt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const prompt = btn.getAttribute('data-assistant-prompt');
+      if (prompt) submitAssistantQuery(prompt);
+    });
+  });
+
+  assistantRoot.querySelectorAll('[data-assistant-action]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const type = btn.getAttribute('data-assistant-action');
+      const target = btn.getAttribute('data-assistant-target');
+      handleAssistantAction(type, target);
+    });
+  });
+}
+
 // Hydrate stored browser uploads before initial render
 async function bootstrap() {
   storedMedia = await loadAllStoredMedia();
   renderApp();
+  renderAssistantWidget();
 }
 
 bootstrap();
